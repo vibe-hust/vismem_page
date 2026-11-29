@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>VisMem · Visual Memory Harness for Long Video Consistency</title>
+  <meta name="description" content="VisMem helps a frozen video generator remember what changed while an object was out of view. Explore a recorded retrieval trace, compare real videos, and inspect results on 48 matched scripts.">
+  <meta property="og:title" content="VisMem · Visual Memory Harness for Long Video Consistency">
+  <meta property="og:description" content="Follow a memory from an earlier frame into a later shot. An interactive look at long video consistency.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vibe-hust.github.io/vismem_page/">
+  <meta property="og:image" content="https://vibe-hust.github.io/vismem_page/assets/frames/market-return.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#overview">Skip to project</a>
+  <header class="topbar">
+    <div class="nav-inner">
+      <div class="institutions" aria-label="Research institutions">
+        <a href="https://english.hust.edu.cn/" aria-label="Huazhong University of Science and Technology"><img src="assets/brand/hust.png" alt="HUST" width="400" height="94"></a>
+        <a href="https://www.cwi.nl/en/" aria-label="Centrum Wiskunde &amp; Informatica"><img src="assets/brand/cwi.svg" alt="CWI"></a>
+        <a href="https://www.unitn.it/en" aria-label="University of Trento"><img src="assets/brand/trento.svg" alt="Università di Trento"></a>
+      </div>
+      <nav aria-label="Project sections"><a href="#method">Method</a><a href="#comparisons">Videos</a><a href="#results">Results</a><a href="#citation">Cite</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="overview" aria-labelledby="title">
+      <div class="hero-inner">
+        <h1 id="title">Vis<i>Mem</i><span class="sr-only">: Visual Memory Harness for Long Video Consistency</span></h1>
+        <p class="subtitle">Visual Memory Harness for Long Video Consistency</p>
+        <div class="authors">
+          <span><a href="https://openreview.net/profile?id=~Chengsong_Qu1">Chengsong Qu</a><sup>1</sup></span>
+          <span><a href="https://github.com/TetuDegit">Gezhi Zhu</a><sup>1</sup></span>
+          <span><a href="https://www.cwi.nl/en/people/xuemei-zhou/">Xuemei Zhou</a><sup>2</sup></span>
+          <span><a href="https://tenglon.github.io/">Teng Long</a><sup>3</sup></span>
+          <span><a href="https://taohu.me/">Vincent Tao Hu</a><sup>1</sup></span>
+        </div>
+        <p class="affiliations"><span><sup>1</sup>School of Software Engineering, Huazhong University of Science and Technology</span><span><sup>2</sup>CWI</span><span><sup>3</sup>University of Trento</span></p>
+        <div class="hero-actions">
+          <a class="button primary" href="assets/paper/VisMem.pdf"><span class="paper-icon" aria-hidden="true"></span>Read the paper</a>
+          <a class="button secondary" href="#method"><span class="play-icon" aria-hidden="true"></span>Explore the method</a>
+        </div>
+      </div>
+      <figure class="filmstrip wrap" aria-labelledby="tray-title">
+        <figcaption class="strip-heading"><span id="tray-title">When the shutter reopens, where is the ball?</span><span class="strip-meta"><span class="dot"></span> VisMem <span class="meta-divider">/</span> LT29</span></figcaption>
+        <div class="film-cells">
+          <button class="film-cell" data-frame="0" aria-label="Enlarge the opening frame at 4.00 seconds"><img src="assets/frames/tray-open.webp" width="760" height="434" alt="A yellow ball in the blue tray, a cube in the red tray."><span><b>Opening</b><time>04.00 s</time></span></button>
+          <button class="film-cell" data-frame="1" aria-label="Enlarge the updated frame at 10.17 seconds"><img src="assets/frames/tray-updated.webp" width="760" height="434" alt="The ball is now in the red tray and the cube is in the green tray."><span><b>Transfer</b><time>10.17 s</time></span></button>
+          <button class="film-cell" data-frame="2" aria-label="Enlarge the occluded frame at 14.50 seconds"><img src="assets/frames/tray-hidden.webp" width="760" height="434" alt="A closed metal shutter hides all three trays."><span><b>Occlusion</b><time>14.50 s</time></span></button>
+          <button class="film-cell" data-frame="3" aria-label="Enlarge the return frame at 19.96 seconds"><img src="assets/frames/tray-return.webp" width="760" height="434" alt="The shutter is open again. The ball is still in the red tray and the cube in the green tray."><span><b>Revisit</b><time>19.96 s</time></span></button>
+        </div>
+      </figure>
+    </section>
+
+    <section class="intro wrap" aria-labelledby="intro-title">
+      <div><p class="kicker">The problem</p><h2 id="intro-title">A familiar scene.<br><i>A changed world.</i></h2></div>
+      <div class="intro-copy"><p>An early frame shows the right ball in the wrong tray. The last frame shows only a shutter. What should a generator use when the script asks it to reopen the shutter?</p>
+      <p>VisMem gives a frozen video generator a visual memory. A planner records what happened in the rendered clips, links each change to earlier frames, and selects the pixels a new action needs. On 48 matched scripts, VisMem made 46 valid returns with no annotated state error. StoryMem’s keyframe policy made 12 on the same generator.</p></div>
+    </section>
+
+    <section class="method-section" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <p class="kicker light">Method</p>
+        <div class="section-lead"><h2 id="method-title">Inside a <i>memory lookup.</i></h2><p>In this market rollout, a new planning window needs the scale from an earlier shot. Follow the recorded decisions that bring it back.</p></div>
+        <div class="trace" aria-label="Interactive market retrieval trace">
+          <div class="trace-menu">
+            <div class="trace-label"><span class="pulse"></span> Recorded planner trace</div>
+            <div id="steps" class="steps" role="group" aria-label="Choose a retrieval step">
+              <button class="step active" data-step="0" aria-pressed="true"><span class="step-num">01</span><span>Reopen the timeline</span></button>
+              <button class="step" data-step="1" aria-pressed="false"><span class="step-num">02</span><span>Search the archive</span></button>
+              <button class="step" data-step="2" aria-pressed="false"><span class="step-num">03</span><span>Inspect the frame</span></button>
+              <button class="step" data-step="3" aria-pressed="false"><span class="step-num">04</span><span>Select a crop</span></button>
+              <button class="step" data-step="4" aria-pressed="false"><span class="step-num">05</span><span>Generate the return</span></button>
+            </div>
+            <button class="trace-play" id="trace-play" type="button"><span class="play-icon" aria-hidden="true"></span><span>Play trace</span></button>
+          </div>
+          <div class="trace-stage">
+            <div class="trace-media" id="trace-media">
+              <img id="trace-image" src="assets/frames/market-reset.webp" width="1000" height="571" alt="The market vendor holds a paper bag in the new planning window." loading="lazy">
+              <span id="trace-box" class="trace-box" aria-hidden="true"></span>
+              <span class="visual-time" id="trace-stamp">15.08 s · window reset</span>
+            </div>
+            <div class="trace-caption"><code id="trace-op">read_timeline</code><p id="trace-copy">The planner opens a fresh context and reads a saved event. The greens were resting in the scale pan.</p></div>
+          </div>
+        </div>
+        <p class="method-foot">The endpoint anchors the next clip. The planner can add up to eight archived frames or crops and specify which attributes each should preserve. Both the planner and the generator keep their pretrained weights.</p>
+      </div>
+    </section>
+
+    <section class="comparisons wrap section" id="comparisons" aria-labelledby="compare-title">
+      <p class="kicker">Video comparisons</p>
+      <div class="section-lead"><h2 id="compare-title">Watch what <i>comes back.</i></h2><p>Each pair follows the same script. Compare each return with the state visible earlier in its own video.</p></div>
+      <div class="case-tabs" role="group" aria-label="Select a video pair">
+        <button data-case="trays" aria-pressed="true">Tray swap</button><button data-case="clay" aria-pressed="false">Clay disk</button><button data-case="robot" aria-pressed="false">Parking robot</button><button data-case="headband" aria-pressed="false">Teal headband</button>
+      </div>
+      <div class="comparison-player">
+        <div class="video-grid">
+          <figure><figcaption><span class="method-key plain"></span><strong id="baseline-name">StoryMem keyframes</strong></figcaption><video id="video-compare" muted playsinline preload="none" width="896" height="512" poster="assets/frames/trays-compare-open.webp" aria-label="Comparison method rollout" controls src="assets/media/trays-compare.mp4"></video></figure>
+          <figure><figcaption><span class="method-key"></span><strong id="vismem-name">VisMem</strong></figcaption><video id="video-vismem" muted playsinline preload="none" width="896" height="512" poster="assets/frames/trays-vismem-open.webp" aria-label="VisMem rollout" controls src="assets/media/trays-vismem.mp4"></video></figure>
+        </div>
+        <div class="transport" id="transport" hidden>
+          <button class="circle-control" id="video-play" aria-label="Play both videos"><span class="play-icon" aria-hidden="true"></span></button>
+          <span class="video-clock" id="video-clock">00.0 / 20 s</span>
+          <input type="range" id="video-scrub" min="0" max="479" step="1" value="0" aria-label="Seek both videos" aria-valuetext="0 seconds">
+          <button class="return-control" id="inspect-pair">Inspect frame pairs <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <div class="case-note"><span class="case-id" id="case-id">LT29</span><p id="case-copy">StoryMem puts the ball back in its opening blue tray after moving it to the red one. VisMem reopens the shutter with the ball still in the red tray.</p></div>
+      <article class="long-case" aria-labelledby="long-title">
+        <div><p class="kicker">One-minute case study</p><h3 id="long-title">Two balls,<br><i>six planning windows.</i></h3><p>In a separate MiniMax H3 rollout, 12 generated segments span a minute. Two balls are visible in the box at 25 seconds. Both are there when the camera returns at 59 seconds.</p>
+          <div class="long-jumps" role="group" aria-label="Jump to a moment in the one-minute video"><button data-long-time="25">25 s · Before</button><button data-long-time="59">59 s · Return</button></div>
+        </div>
+        <video id="long-video" class="long-player" controls playsinline preload="none" width="896" height="512" poster="assets/frames/box-return.webp" aria-label="60-second MiniMax H3 box sequence"><source src="assets/media/box-60s.mp4" type="video/mp4"></video>
+      </article>
+    </section>
+
+    <section class="results-section" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <p class="kicker">Quantitative results</p>
+        <div class="section-lead"><h2 id="results-title">Consistency <i>on revisit.</i></h2><p>48 matched scripts, four segments per video, and one 20-second rollout per configuration and script. All nine configurations use Pika H3 Flex.</p></div>
+        <div class="result-switch" role="group" aria-label="Select a comparison table"><button data-table="baselines" aria-pressed="true">Baselines</button><button data-table="ablations" aria-pressed="false">Memory ablations</button><button data-table="planners" aria-pressed="false">Planners</button></div>
+        <div class="table-wrap" tabindex="0" aria-label="Scrollable results table"><table id="scores"><caption class="sr-only" id="table-label">Baseline comparison on 48 prompt sets</caption>
+          <thead><tr><th scope="col" id="row-label">Method</th><th scope="col">Valid revisits ↑</th><th scope="col">State errors ↓</th><th scope="col">CLIP-I ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Last-frame continuation</th><td>39/48</td><td>40</td><td>0.71470</td><td>0.43804</td></tr>
+            <tr><th scope="row">MotionContext</th><td>40/48</td><td>42</td><td>0.76750</td><td>0.39473</td></tr>
+            <tr><th scope="row">StoryMem keyframes</th><td>45/48</td><td>33</td><td>0.87601</td><td>0.25443</td></tr>
+            <tr class="ours"><th scope="row">VisMem</th><td>47/48</td><td>2</td><td>0.97167</td><td>0.09557</td></tr>
+          </tbody>
+        </table></div>
+        <p class="result-reading" id="result-reading">VisMem made 2 annotated state errors, compared with 33 for the StoryMem-inspired keyframe policy on the same generator.</p>
+        <p class="table-note">A valid revisit brings the original region back into view. State errors are annotated separately across all 48 videos per row. CLIP-I and LPIPS are median similarities and distances, respectively, between each video’s annotated frame pair.</p>
+      </div>
+    </section>
+
+    <section class="citation wrap section" id="citation" aria-labelledby="cite-title">
+      <div><p class="kicker">Citation</p><h2 id="cite-title">Cite <i>VisMem.</i></h2></div>
+      <div class="bib"><div class="bib-head"><span>BibTeX</span><button id="copy-cite" type="button">Copy <span aria-hidden="true">⧉</span></button></div>
+        <pre id="citation-text">@misc{qu2026vismem,
+  title  = {VisMem: Visual Memory Harness for Long Video Consistency},
+  author = {Chengsong Qu and Gezhi Zhu and Xuemei Zhou and
+            Teng Long and Vincent Tao Hu},
+  year   = {2026},
+  url    = {https://vibe-hust.github.io/vismem_page/}
+}</pre>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><a class="wordmark" href="#top">Vis<i>Mem</i></a><span>HUST <b>·</b> CWI <b>·</b> University of Trento</span><a class="back" href="#top">Back to top ↑</a></div></footer>
+  <dialog id="viewer" aria-labelledby="viewer-title"><div class="dialog-head"><h3 id="viewer-title">Frame viewer</h3><button id="close-viewer" aria-label="Close frame viewer">✕</button></div><div id="viewer-content"></div><div class="dialog-nav" id="viewer-nav"><button id="prev-frame" aria-label="Previous frame">←</button><span id="viewer-count"></span><button id="next-frame" aria-label="Next frame">→</button></div></dialog>
+  <div class="sr-only" id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
