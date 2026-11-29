@@ -15,216 +15,95 @@ function icon(button, playing) {
   if (mark) mark.className = playing ? 'pause-icon' : 'play-icon';
 }
 
-const traceSteps = [
-  {
-    frame: 'market-reset', stamp: '15.08 s · window reset', op: 'read_timeline',
-    alt: 'The market vendor holds a paper bag as a new planning window begins.',
-    copy: 'The planner opens a fresh context and reads a saved event. The greens were resting in the scale pan.'
-  },
-  {
-    frame: 'market-search', stamp: '20.04 s · search issued', op: 'search_frames("scale", before=5.2 s)',
-    alt: 'The market at the time the planner searches for the scale in the first 5.2 seconds of the video.',
-    copy: 'The next shot places the opened bag beside the scale. Searching the first 5.2 seconds turns up a view of the weighed greens.'
-  },
-  {
-    frame: 'market-archive', stamp: '05.125 s · archived frame 123', op: 'inspect_frames(s0000-f000123)',
-    alt: 'Archived market frame with an outlined area around the scale, pan and leafy greens.',
-    copy: 'The planner inspects frame 123. It can reuse the scale and greens, while the vendor’s position belongs to the earlier shot.'
-  },
-  {
-    frame: 'market-crop', stamp: 'Reference · crop of frame 123', op: 'crop_frame → commit_plan',
-    alt: 'The recorded crop isolates leafy greens in the weighing pan on the digital scale.',
-    copy: 'The selected crop retains the counter scale, pan and greens. The prompt uses it for appearance and excludes the vendor’s earlier pose.'
-  },
-  {
-    frame: 'market-return', stamp: '24.00 s · generated frame', op: 'generate_next_segment',
-    alt: 'The generated market frame shows the bag beside the scale with greens still in its pan.',
-    copy: 'The latest clip supplies the vendor’s pose. The generated shot places the paper bag beside the scale and keeps the greens in the pan.'
-  }
-];
-
-function initTrace() {
-  const steps = all('[data-step]');
-  const play = one('#trace-play');
-  const stage = one('#trace-media');
-  const photo = one('#trace-image');
-  const box = one('#trace-box');
-  let step = 0;
-  let timer;
-  let playing = false;
-  let seen = false;
-
-  function layOutCrop() {
-    const width = stage.clientWidth, height = stage.clientHeight;
-    const scale = Math.min(width / 1344, height / 768);
-    box.style.left = ((width - 1344 * scale) / 2 + 134 * scale) + 'px';
-    box.style.top = ((height - 768 * scale) / 2 + 345 * scale) + 'px';
-    box.style.width = (606 * scale) + 'px';
-    box.style.height = (408 * scale) + 'px';
-  }
-
-  function display(index) {
-    step = index;
-    const data = traceSteps[index];
-    pressed(steps, steps[index]);
-    steps.forEach((button, i) => button.classList.toggle('active', i === index));
-    photo.src = framesDir + data.frame + '.webp';
-    photo.alt = data.alt;
-    one('#trace-stamp').textContent = data.stamp;
-    one('#trace-op').textContent = data.op;
-    one('#trace-copy').textContent = data.copy;
-    stage.classList.toggle('inspect', index === 2);
-    if (index === 2) layOutCrop();
-  }
-
-  function stop() {
-    clearTimeout(timer);
-    playing = false;
-    icon(play, false);
-    play.lastElementChild.textContent = step === steps.length - 1 ? 'Replay trace' : 'Play trace';
-  }
-
-  function tick() {
-    timer = setTimeout(() => {
-      display(step + 1);
-      if (step === steps.length - 1) stop();
-      else tick();
-    }, 4500);
-  }
-
-  function start() {
-    if (step === steps.length - 1) display(0);
-    playing = true;
-    icon(play, true);
-    play.lastElementChild.textContent = 'Pause trace';
-    tick();
-  }
-
-  steps.forEach((button, i) => button.addEventListener('click', () => {
-    seen = true;
-    display(i);
-    stop();
-    inform('Trace step ' + (i + 1) + '. ' + traceSteps[i].copy);
-  }));
-  play.addEventListener('click', () => { seen = true; if (playing) stop(); else start(); });
-  if ('ResizeObserver' in window) new ResizeObserver(layOutCrop).observe(stage);
-  else window.addEventListener('resize', layOutCrop);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= .5 && !seen && !motionPreference.matches && !document.hidden) {
-        seen = true;
-        start();
-      } else if (!entry.isIntersecting && playing) stop();
-    }, {threshold: [0, .5]}).observe(one('.trace'));
-  }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  motionPreference.addEventListener?.('change', () => { if (motionPreference.matches) stop(); });
+function watchPlaybackArea(element, onChange) {
+  let inView = false;
+  function report() { onChange(inView && !document.hidden); }
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting && entry.intersectionRatio >= .17;
+    report();
+  }, {threshold: [0, .17]});
+  observer.observe(element);
+  document.addEventListener('visibilitychange', report);
+  motionPreference.addEventListener('change', report);
 }
 
+const summaryMethod = 'MotionContext + summary';
+const keyframeMethod = 'StoryMem keyframes';
 const cases = {
-  trays: {
-    id: 'LT29', title: 'Tray swap', baseline: 'StoryMem keyframes', ours: 'VisMem',
-    frames: [[241, 479], [244, 479]],
-    copy: 'StoryMem puts the ball back in its opening blue tray after moving it to the red one. VisMem reopens the shutter with the ball still in the red tray.'
-  },
-  clay: {
-    id: 'LT42', title: 'Clay disk', baseline: 'StoryMem keyframes', ours: 'VisMem',
-    frames: [[228, 479], [232, 479]],
-    copy: 'The clay has been flattened into a disk before the shutter closes. The disk is missing on the StoryMem return and remains visible on the VisMem return.'
-  },
-  robot: {
-    id: 'LT08', title: 'Parking robot', baseline: 'StoryMem keyframes', ours: 'VisMem',
-    frames: [[138, 479], [164, 456]],
-    copy: 'Both methods recover the robot when it comes back into view. This is a case where the keyframe policy already preserves the subject.'
-  },
-  headband: {
-    id: 'LT06', title: 'Teal headband', baseline: 'Auto-Compact', ours: 'VisMem',
-    frames: [[190, 479], [203, 479]],
-    copy: 'The teal headband turns white on the Auto-Compact return. VisMem preserves its teal color when the person comes back into view.'
-  }
+  cafe: { title: 'Street café', group: 'minimax', baseline: summaryMethod, frames: [[108, 576], [108, 576]] },
+  bookshop: { title: 'Bookshop', group: 'minimax', baseline: summaryMethod, frames: [[48, 576], [48, 576]] },
+  market: { title: 'Market stall', group: 'minimax', baseline: summaryMethod, frames: [[108, 576], [108, 576]] },
+  trays: { title: 'Tray swap', group: 'pika', baseline: keyframeMethod, frames: [[241, 479], [244, 479]] },
+  clay: { title: 'Clay disk', group: 'pika', baseline: keyframeMethod, frames: [[228, 479], [232, 479]] },
+  robot: { title: 'Parking robot', group: 'pika', baseline: keyframeMethod, frames: [[138, 479], [164, 456]] },
+  headband: { title: 'Teal headband', group: 'pika', baseline: 'Auto-Compact', frames: [[190, 479], [203, 479]] }
 };
 
 const viewer = one('#viewer');
-const content = one('#viewer-content');
-const filmCells = all('.film-cell');
-let heroIndex = 0;
-let viewerMode;
-
-function showDialog(title, mode) {
-  viewerMode = mode;
-  one('#viewer-title').textContent = title;
-  one('#viewer-nav').hidden = mode !== 'strip';
-  if (!viewer.open) viewer.showModal();
-}
-
-function heroFrame(index) {
-  heroIndex = (index + filmCells.length) % filmCells.length;
-  const cell = filmCells[heroIndex];
-  const img = one('img', cell).cloneNode();
-  const caption = document.createElement('p');
-  caption.textContent = img.alt;
-  content.replaceChildren(img, caption);
-  one('#viewer-count').textContent = (heroIndex + 1) + ' / ' + filmCells.length;
-  showDialog('Tray swap · ' + one('b', cell).textContent + ' · ' + one('time', cell).textContent, 'strip');
-}
-
 function showPairs(key) {
   const data = cases[key];
   const grid = document.createElement('div');
   grid.className = 'pair-grid';
   ['compare', 'vismem'].forEach((variant, methodIndex) => {
     const column = document.createElement('section');
-    const name = methodIndex === 0 ? data.baseline : data.ours;
+    const name = methodIndex === 0 ? data.baseline : 'VisMem';
     const title = document.createElement('h4');
     title.textContent = name;
     column.append(title);
     ['before', 'return'].forEach((phase, i) => {
-      const frameNumber = data.frames[methodIndex][i];
       const fig = document.createElement('figure');
       fig.className = 'frame-pair';
       const img = document.createElement('img');
       img.src = framesDir + key + '-' + variant + '-' + phase + '.webp';
-      img.alt = data.title + ', ' + name + ', annotated ' + phase + ' frame.';
+      img.alt = data.title + ', ' + name + ', ' + phase + ' frame.';
       const caption = document.createElement('figcaption');
-      caption.textContent = (i ? 'Return' : 'Before') + ' · ' + (frameNumber / 24).toFixed(2) + ' s · frame ' + frameNumber;
+      caption.textContent = (i ? 'Return' : 'Before') + ' · ' + (data.frames[methodIndex][i] / 24).toFixed(2) + ' s';
       fig.append(caption, img);
       column.append(fig);
     });
     grid.append(column);
   });
-  content.replaceChildren(grid);
-  showDialog(data.title + ' · annotated frames', 'pair');
+  one('#viewer-content').replaceChildren(grid);
+  one('#viewer-title').textContent = data.title + ' · frame pairs';
+  viewer.showModal();
 }
-
-filmCells.forEach((cell, i) => cell.addEventListener('click', () => heroFrame(i)));
 one('#close-viewer').addEventListener('click', () => viewer.close());
-one('#prev-frame').addEventListener('click', () => heroFrame(heroIndex - 1));
-one('#next-frame').addEventListener('click', () => heroFrame(heroIndex + 1));
 viewer.addEventListener('click', event => {
+  if (event.target !== viewer) return;
   const rect = viewer.getBoundingClientRect();
-  if (event.target === viewer && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) viewer.close();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) viewer.close();
 });
-viewer.addEventListener('keydown', event => {
-  if (viewerMode !== 'strip') return;
-  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-    event.preventDefault();
-    heroFrame(heroIndex + (event.key === 'ArrowRight' ? 1 : -1));
+
+function playbackSpeed(select, videos) {
+  function apply() {
+    const speed = Number(select.value);
+    videos.forEach(video => {
+      video.defaultPlaybackRate = speed;
+      video.playbackRate = speed;
+    });
   }
-});
+  apply();
+  videos.forEach(video => video.addEventListener('loadedmetadata', apply));
+  select.addEventListener('change', apply);
+  return apply;
+}
 
 function initComparison() {
   const videos = [one('#video-compare'), one('#video-vismem')];
   const [master, peer] = videos;
   const play = one('#video-play'), slider = one('#video-scrub'), clock = one('#video-clock');
-  const buttons = all('[data-case]');
-  let current = 'trays', playing = false, version = 0, animation;
-  const pendingSeeks = new WeakMap();
+  const buttons = all('[data-case]'), groups = all('[data-collection]');
+  const applySpeed = playbackSpeed(one('#pair-speed'), videos);
+  const remembered = {minimax: 'cafe', pika: 'trays'};
+  const pendingSeeks = new Map();
+  let current = 'cafe', duration = 30;
+  let inView = false, userPaused = false, playing = false, version = 0, animation;
   videos.forEach(video => { video.controls = false; });
   one('#transport').hidden = false;
 
-  function reportTime(t) {
-    const seconds = Math.min(20, Math.max(0, t));
-    clock.textContent = seconds.toFixed(1).padStart(4, '0') + ' / 20 s';
+  function reportTime(time) {
+    const seconds = Math.min(duration, Math.max(0, time));
+    clock.textContent = seconds.toFixed(1).padStart(4, '0') + ' / ' + duration + ' s';
     slider.value = Math.min(Number(slider.max), Math.round(seconds * 24));
     slider.setAttribute('aria-valuetext', seconds.toFixed(1) + ' seconds');
   }
@@ -235,7 +114,7 @@ function initComparison() {
       else {
         pendingSeeks.set(video, time);
         video.preload = 'auto';
-        if (video.networkState !== 2) video.load();
+        if (video.networkState === HTMLMediaElement.NETWORK_IDLE) video.load();
       }
     });
     reportTime(time);
@@ -254,13 +133,13 @@ function initComparison() {
     if (!playing) return;
     reportTime(master.currentTime);
     if (!master.seeking && !peer.seeking && master.readyState >= 3 && peer.readyState >= 3 &&
-        Math.abs(master.currentTime - peer.currentTime) > .14) peer.currentTime = master.currentTime;
+        Math.abs(master.currentTime - peer.currentTime) > .18) peer.currentTime = master.currentTime;
     animation = requestAnimationFrame(sync);
   }
 
-  async function toggle() {
-    if (playing) { pause(); return; }
-    if (master.ended || master.currentTime >= 19.94) seekBoth(0);
+  async function start() {
+    if (playing) return;
+    if (master.ended || master.currentTime >= duration - .05) seekBoth(0);
     playing = true;
     const attempt = ++version;
     icon(play, true);
@@ -268,11 +147,42 @@ function initComparison() {
     try {
       await Promise.all(videos.map(video => video.play()));
       if (attempt === version) sync();
-    } catch (error) {
-      if (attempt !== version) return;
-      pause();
-      inform('Playback paused. Use Play both videos to try again.');
+    } catch {
+      if (attempt === version) pause();
     }
+  }
+
+  function toggle() {
+    userPaused = playing;
+    if (playing) pause();
+    else start();
+  }
+
+  function selectCase(key) {
+    const data = cases[key];
+    remembered[data.group] = key;
+    pressed(groups, groups.find(button => button.dataset.collection === data.group));
+    pressed(buttons, buttons.find(button => button.dataset.case === key));
+    buttons.forEach(button => { button.hidden = cases[button.dataset.case].group !== data.group; });
+    if (current === key) return;
+    pause();
+    current = key;
+    duration = data.group === 'minimax' ? 30 : 20;
+    slider.max = duration * 24 - 1;
+    one('#baseline-name').textContent = data.baseline;
+    videos.forEach((video, i) => {
+      const variant = i === 0 ? 'compare' : 'vismem';
+      pendingSeeks.delete(video);
+      video.poster = framesDir + key + '-' + variant + '-open.webp';
+      video.preload = 'metadata';
+      video.src = 'assets/media/' + key + '-' + variant + '.mp4';
+      video.setAttribute('aria-label', data.title + ', ' + (i === 0 ? data.baseline : 'VisMem'));
+      video.load();
+    });
+    applySpeed();
+    reportTime(0);
+    userPaused = false;
+    if (inView && !motionPreference.matches) start();
   }
 
   videos.forEach(video => {
@@ -284,32 +194,23 @@ function initComparison() {
     });
     video.addEventListener('click', toggle);
   });
-  master.addEventListener('ended', () => { pause(); reportTime(20); });
+  master.addEventListener('ended', () => { userPaused = true; pause(); reportTime(duration); });
   slider.addEventListener('input', () => seekBoth(Number(slider.value) / 24));
   play.addEventListener('click', toggle);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
-  one('#inspect-pair').addEventListener('click', () => { pause(); showPairs(current); });
-  buttons.forEach(button => button.addEventListener('click', () => {
-    if (button.dataset.case === current) return;
-    pause();
-    current = button.dataset.case;
-    const data = cases[current];
-    pressed(buttons, button);
-    one('#baseline-name').textContent = data.baseline;
-    one('#vismem-name').textContent = data.ours;
-    one('#case-id').textContent = data.id;
-    one('#case-copy').textContent = data.copy;
-    videos.forEach((video, i) => {
-      const variant = i === 0 ? 'compare' : 'vismem';
-      pendingSeeks.delete(video);
-      video.poster = framesDir + current + '-' + variant + '-open.webp';
-      video.preload = 'none';
-      video.src = 'assets/media/' + current + '-' + variant + '.mp4';
-      video.setAttribute('aria-label', data.title + ', ' + (i === 0 ? data.baseline : data.ours));
-      video.load();
-    });
-    reportTime(0);
-  }));
+  one('#inspect-pair').addEventListener('click', () => { userPaused = true; pause(); showPairs(current); });
+  buttons.forEach(button => button.addEventListener('click', () => selectCase(button.dataset.case)));
+  groups.forEach(button => button.addEventListener('click', () => selectCase(remembered[button.dataset.collection])));
+  one('#watch-return').addEventListener('click', () => {
+    selectCase('cafe');
+    seekBoth(19);
+    userPaused = false;
+    if (!motionPreference.matches) start();
+  });
+  watchPlaybackArea(one('.video-grid'), visible => {
+    inView = visible;
+    if (!visible || motionPreference.matches) pause();
+    else if (!userPaused && !viewer.open) start();
+  });
 }
 
 const resultTables = {
@@ -318,24 +219,21 @@ const resultTables = {
     rows: [
       ['Last-frame continuation',39,40,'0.71470','0.43804'], ['MotionContext',40,42,'0.76750','0.39473'],
       ['StoryMem keyframes',45,33,'0.87601','0.25443'], ['VisMem',47,2,'0.97167','0.09557']
-    ],
-    copy: 'VisMem made 2 annotated state errors, compared with 33 for the StoryMem-inspired keyframe policy on the same generator.'
+    ]
   },
   ablations: {
     title: 'Memory ablations on 48 prompt sets', label: 'Memory policy',
     rows: [
       ['Auto-Compact',47,6,'0.95876','0.12366'], ['Without frame inspection',47,3,'0.96956','0.09513'],
       ['Uniform reference selection',47,19,'0.95416','0.16650'], ['VisMem',47,2,'0.97167','0.09557']
-    ],
-    copy: 'Uniform selection filled the same number and types of reference slots as VisMem. It made 19 state errors, compared with 2 for the planner’s selections.'
+    ]
   },
   planners: {
-    title: 'VisMem planner comparison on 48 prompt sets', label: 'Planner',
+    title: 'VisMem planning model comparison on 48 prompt sets', label: 'Vision-language model',
     rows: [
       ['Qwen3.8-Flash',44,6,'0.96737','0.08628'], ['DeepSeek V4.1 Flash',46,5,'0.96970','0.10829'],
       ['Gemini 3.8 Flash',47,2,'0.97167','0.09557']
-    ],
-    copy: 'Gemini had the most valid revisits and the fewest annotated state errors. Qwen had the lowest median LPIPS.'
+    ]
   }
 };
 
@@ -346,22 +244,33 @@ function initTables() {
     pressed(choices, button);
     one('#table-label').textContent = data.title;
     one('#row-label').textContent = data.label;
-    one('#result-reading').textContent = data.copy;
     const body = one('#scores tbody');
     body.replaceChildren();
-    for (const [i, row] of data.rows.entries()) {
+    const best = [Math.max, Math.min, Math.max, Math.min].map((choose, column) =>
+      choose(...data.rows.map(row => Number(row[column + 1]))));
+    for (const row of data.rows) {
       const tr = body.insertRow();
-      if (i === data.rows.length - 1) tr.className = 'ours';
+      if (row[0] === 'VisMem' || row[0] === 'Gemini 3.8 Flash') tr.className = 'ours';
       const name = document.createElement('th');
-      name.scope = 'row'; name.textContent = row[0]; tr.append(name);
-      tr.insertCell().textContent = row[1] + '/48';
-      const cell = tr.insertCell();
-      const metric = document.createElement('span'); metric.className = 'error-metric';
-      const track = document.createElement('span'); track.className = 'error-track'; track.setAttribute('aria-hidden','true');
-      const bar = document.createElement('span'); bar.style.width = (row[2] / 48 * 100) + '%'; track.append(bar);
-      metric.append(track, String(row[2])); cell.append(metric);
-      tr.insertCell().textContent = row[3];
-      tr.insertCell().textContent = row[4];
+      name.scope = 'row';
+      name.textContent = row[0];
+      tr.append(name);
+      row.slice(1).forEach((value, column) => {
+        const cell = tr.insertCell();
+        const number = document.createElement(Number(value) === best[column] ? 'strong' : 'span');
+        number.textContent = column === 0 ? value + '/48' : String(value);
+        if (column !== 1) { cell.append(number); return; }
+        const metric = document.createElement('span');
+        metric.className = 'error-metric';
+        const track = document.createElement('span');
+        track.className = 'error-track';
+        track.setAttribute('aria-hidden', 'true');
+        const bar = document.createElement('span');
+        bar.style.width = (Number(value) / 48 * 100) + '%';
+        track.append(bar);
+        metric.append(track, number);
+        cell.append(metric);
+      });
     }
   }
   choices.forEach(button => button.addEventListener('click', () => render(button)));
@@ -370,6 +279,7 @@ function initTables() {
 
 function initLongVideo() {
   const video = one('#long-video');
+  playbackSpeed(one('#long-speed'), [video]);
   let requestedTime = null;
   video.addEventListener('loadedmetadata', () => {
     if (requestedTime !== null) { video.currentTime = requestedTime; requestedTime = null; }
@@ -408,7 +318,6 @@ function initCitation() {
   });
 }
 
-initTrace();
 initComparison();
 initTables();
 initLongVideo();

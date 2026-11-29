@@ -10,12 +10,13 @@
   <meta property="og:description" content="Follow a memory from an earlier frame into a later shot. An interactive look at long video consistency.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vibe-hust.github.io/vismem_page/">
-  <meta property="og:image" content="https://vibe-hust.github.io/vismem_page/assets/frames/market-return.webp">
+  <meta property="og:image" content="https://vibe-hust.github.io/vismem_page/assets/frames/cafe-teaser.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
+  <script src="demonstration.js" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#overview">Skip to project</a>
@@ -47,95 +48,118 @@
           <a class="button secondary" href="#method"><span class="play-icon" aria-hidden="true"></span>Explore the method</a>
         </div>
       </div>
-      <figure class="filmstrip wrap" aria-labelledby="tray-title">
-        <figcaption class="strip-heading"><span id="tray-title">When the shutter reopens, where is the ball?</span><span class="strip-meta"><span class="dot"></span> VisMem <span class="meta-divider">/</span> LT29</span></figcaption>
-        <div class="film-cells">
-          <button class="film-cell" data-frame="0" aria-label="Enlarge the opening frame at 4.00 seconds"><img src="assets/frames/tray-open.webp" width="760" height="434" alt="A yellow ball in the blue tray, a cube in the red tray."><span><b>Opening</b><time>04.00 s</time></span></button>
-          <button class="film-cell" data-frame="1" aria-label="Enlarge the updated frame at 10.17 seconds"><img src="assets/frames/tray-updated.webp" width="760" height="434" alt="The ball is now in the red tray and the cube is in the green tray."><span><b>Transfer</b><time>10.17 s</time></span></button>
-          <button class="film-cell" data-frame="2" aria-label="Enlarge the occluded frame at 14.50 seconds"><img src="assets/frames/tray-hidden.webp" width="760" height="434" alt="A closed metal shutter hides all three trays."><span><b>Occlusion</b><time>14.50 s</time></span></button>
-          <button class="film-cell" data-frame="3" aria-label="Enlarge the return frame at 19.96 seconds"><img src="assets/frames/tray-return.webp" width="760" height="434" alt="The shutter is open again. The ball is still in the red tray and the cube in the green tray."><span><b>Revisit</b><time>19.96 s</time></span></button>
+      <figure class="teaser wrap" aria-labelledby="teaser-title">
+        <figcaption class="teaser-copy">
+          <span class="scene-location">Street café</span>
+          <h2 id="teaser-title">Will her blue cup<br><i>still be there?</i></h2>
+          <a id="watch-return" href="#comparisons">Watch the return <span aria-hidden="true">↗</span></a>
+          <ol class="teaser-beats" aria-label="Scene sequence">
+            <li aria-current="step"><span>A</span>Table</li><li><span>B</span>Cutlery</li><li><span>A</span>Return</li>
+          </ol>
+        </figcaption>
+        <div class="teaser-screen">
+          <video id="teaser-video" src="assets/media/cafe-teaser.mp4" poster="assets/frames/cafe-teaser.webp" muted playsinline controls preload="metadata" width="1008" height="576" aria-label="A café customer leaves a blue cup on her table, picks up cutlery, then turns to come back."></video>
+          <div class="teaser-cut" aria-hidden="true">Back at the <i>table…</i></div>
+          <button class="screen-control" id="teaser-play" aria-label="Play café teaser" hidden><span class="play-icon" aria-hidden="true"></span></button>
         </div>
       </figure>
-    </section>
-
-    <section class="intro wrap" aria-labelledby="intro-title">
-      <div><p class="kicker">The problem</p><h2 id="intro-title">A familiar scene.<br><i>A changed world.</i></h2></div>
-      <div class="intro-copy"><p>An early frame shows the right ball in the wrong tray. The last frame shows only a shutter. What should a generator use when the script asks it to reopen the shutter?</p>
-      <p>VisMem gives a frozen video generator a visual memory. A planner records what happened in the rendered clips, links each change to earlier frames, and selects the pixels a new action needs. On 48 matched scripts, VisMem made 46 valid returns with no annotated state error. StoryMem’s keyframe policy made 12 on the same generator.</p></div>
     </section>
 
     <section class="method-section" id="method" aria-labelledby="method-title">
       <div class="wrap">
         <p class="kicker light">Method</p>
-        <div class="section-lead"><h2 id="method-title">Inside a <i>memory lookup.</i></h2><p>In this market rollout, a new planning window needs the scale from an earlier shot. Follow the recorded decisions that bring it back.</p></div>
-        <div class="trace" aria-label="Interactive market retrieval trace">
-          <div class="trace-menu">
-            <div class="trace-label"><span class="pulse"></span> Recorded planner trace</div>
-            <div id="steps" class="steps" role="group" aria-label="Choose a retrieval step">
-              <button class="step active" data-step="0" aria-pressed="true"><span class="step-num">01</span><span>Reopen the timeline</span></button>
-              <button class="step" data-step="1" aria-pressed="false"><span class="step-num">02</span><span>Search the archive</span></button>
-              <button class="step" data-step="2" aria-pressed="false"><span class="step-num">03</span><span>Inspect the frame</span></button>
-              <button class="step" data-step="3" aria-pressed="false"><span class="step-num">04</span><span>Select a crop</span></button>
-              <button class="step" data-step="4" aria-pressed="false"><span class="step-num">05</span><span>Generate the return</span></button>
-            </div>
-            <button class="trace-play" id="trace-play" type="button"><span class="play-icon" aria-hidden="true"></span><span>Play trace</span></button>
+        <div class="section-lead"><h2 id="method-title">Inside a <i>memory lookup.</i></h2><p>VisMem records what changed, finds the earlier pixels the next action needs, and gives them back to a frozen video generator.</p></div>
+        <div class="studio" id="studio" aria-label="Recorded market memory lookup">
+          <div class="studio-head"><span><span class="record-light" aria-hidden="true"></span> Market stall</span><button class="studio-play" id="method-play" aria-label="Play method animation" hidden><span class="play-icon" aria-hidden="true"></span></button></div>
+          <div class="chapters" role="group" aria-label="Method chapters">
+            <button data-chapter="0" aria-pressed="true">Record</button>
+            <button data-chapter="1" aria-pressed="false">Retrieve</button>
+            <button data-chapter="2" aria-pressed="false">Crop</button>
+            <button data-chapter="3" aria-pressed="false">Generate</button>
           </div>
-          <div class="trace-stage">
-            <div class="trace-media" id="trace-media">
-              <img id="trace-image" src="assets/frames/market-reset.webp" width="1000" height="571" alt="The market vendor holds a paper bag in the new planning window." loading="lazy">
-              <span id="trace-box" class="trace-box" aria-hidden="true"></span>
-              <span class="visual-time" id="trace-stamp">15.08 s · window reset</span>
+          <div class="studio-body">
+            <div class="monitor">
+              <div class="monitor-screen">
+                <video id="method-video" src="assets/media/market-trace.mp4" poster="assets/frames/market-start.webp" muted playsinline controls preload="none" width="896" height="512" aria-label="Market footage, the retrieved scale frame, and the generated continuation."></video>
+                <span class="frame-clock" id="source-clock" aria-hidden="true">01.67 s</span>
+                <div class="crop-window" aria-hidden="true" hidden></div>
+              </div>
+              <div class="monitor-caption"><code id="method-op">TIMELINE</code><p id="method-line">The vendor weighs the greens. VisMem records the scale and its contents.</p></div>
             </div>
-            <div class="trace-caption"><code id="trace-op">read_timeline</code><p id="trace-copy">The planner opens a fresh context and reads a saved event. The greens were resting in the scale pan.</p></div>
+            <aside class="evidence" aria-label="Archived frames and generator inputs">
+              <div class="archive-block">
+                <div class="bench-heading"><h3>Frame archive</h3><span class="lookup" id="lookup">Recording</span></div>
+                <div class="archive-strip">
+                  <figure data-hit="0"><img src="assets/frames/archive-early.webp" width="294" height="168" alt="The vendor and the pan at 3.79 seconds." loading="lazy"><figcaption>3.79 s</figcaption></figure>
+                  <figure data-hit="1"><img src="assets/frames/archive-pan.webp" width="294" height="168" alt="Greens on the scale at 4.46 seconds." loading="lazy"><figcaption>4.46 s</figcaption></figure>
+                  <figure data-hit="2"><img src="assets/frames/market-archive.webp" width="1000" height="571" alt="The retrieved frame of the scale at 5.125 seconds." loading="lazy"><figcaption>5.125 s</figcaption></figure>
+                  <figure data-hit="3"><img src="assets/frames/archive-later.webp" width="294" height="168" alt="The market stall at 5.17 seconds." loading="lazy"><figcaption>5.17 s</figcaption></figure>
+                </div>
+              </div>
+              <div class="inputs-block">
+                <div class="bench-heading"><h3>Generator inputs</h3></div>
+                <div class="input-pair">
+                  <figure class="input-frame"><div class="slot" id="endpoint-slot"><img src="assets/frames/market-endpoint.webp" width="1000" height="571" alt="The last frame of the preceding clip anchors the vendor’s current pose." loading="lazy"></div><figcaption>Latest frame</figcaption></figure>
+                  <span class="input-plus" aria-hidden="true">+</span>
+                  <figure class="input-frame"><div class="slot" id="crop-slot"><img src="assets/frames/market-crop.webp" width="606" height="408" alt="Cropped reference of the pan, scale and greens." loading="lazy"></div><figcaption>Selected crop</figcaption></figure>
+                </div>
+              </div>
+            </aside>
+            <img class="flying-crop" hidden src="assets/frames/market-crop.webp" width="606" height="408" alt="" aria-hidden="true">
           </div>
         </div>
-        <p class="method-foot">The endpoint anchors the next clip. The planner can add up to eight archived frames or crops and specify which attributes each should preserve. Both the planner and the generator keep their pretrained weights.</p>
       </div>
     </section>
 
     <section class="comparisons wrap section" id="comparisons" aria-labelledby="compare-title">
       <p class="kicker">Video comparisons</p>
-      <div class="section-lead"><h2 id="compare-title">Watch what <i>comes back.</i></h2><p>Each pair follows the same script. Compare each return with the state visible earlier in its own video.</p></div>
+      <div class="section-lead gallery-lead"><h2 id="compare-title">Watch what <i>comes back.</i></h2>
+        <div class="collection-tabs" role="group" aria-label="Select a video generator">
+          <button data-collection="minimax" aria-pressed="true">MiniMax H3 <span>30 s</span></button><button data-collection="pika" aria-pressed="false">Pika H3 Flex <span>20 s</span></button>
+        </div>
+      </div>
       <div class="case-tabs" role="group" aria-label="Select a video pair">
-        <button data-case="trays" aria-pressed="true">Tray swap</button><button data-case="clay" aria-pressed="false">Clay disk</button><button data-case="robot" aria-pressed="false">Parking robot</button><button data-case="headband" aria-pressed="false">Teal headband</button>
+        <button data-case="cafe" aria-pressed="true">Street café</button><button data-case="bookshop" aria-pressed="false">Bookshop</button><button data-case="market" aria-pressed="false">Market stall</button>
+        <button data-case="trays" aria-pressed="false" hidden>Tray swap</button><button data-case="clay" aria-pressed="false" hidden>Clay disk</button><button data-case="robot" aria-pressed="false" hidden>Parking robot</button><button data-case="headband" aria-pressed="false" hidden>Teal headband</button>
       </div>
       <div class="comparison-player">
         <div class="video-grid">
-          <figure><figcaption><span class="method-key plain"></span><strong id="baseline-name">StoryMem keyframes</strong></figcaption><video id="video-compare" muted playsinline preload="none" width="896" height="512" poster="assets/frames/trays-compare-open.webp" aria-label="Comparison method rollout" controls src="assets/media/trays-compare.mp4"></video></figure>
-          <figure><figcaption><span class="method-key"></span><strong id="vismem-name">VisMem</strong></figcaption><video id="video-vismem" muted playsinline preload="none" width="896" height="512" poster="assets/frames/trays-vismem-open.webp" aria-label="VisMem rollout" controls src="assets/media/trays-vismem.mp4"></video></figure>
+          <figure><figcaption><span class="method-key plain"></span><strong id="baseline-name">MotionContext + summary</strong></figcaption><video id="video-compare" muted playsinline preload="none" width="896" height="512" poster="assets/frames/cafe-compare-open.webp" aria-label="Street café, MotionContext with summary" controls src="assets/media/cafe-compare.mp4"></video></figure>
+          <figure><figcaption><span class="method-key"></span><strong>VisMem</strong></figcaption><video id="video-vismem" muted playsinline preload="none" width="896" height="512" poster="assets/frames/cafe-vismem-open.webp" aria-label="Street café, VisMem" controls src="assets/media/cafe-vismem.mp4"></video></figure>
         </div>
         <div class="transport" id="transport" hidden>
           <button class="circle-control" id="video-play" aria-label="Play both videos"><span class="play-icon" aria-hidden="true"></span></button>
-          <span class="video-clock" id="video-clock">00.0 / 20 s</span>
-          <input type="range" id="video-scrub" min="0" max="479" step="1" value="0" aria-label="Seek both videos" aria-valuetext="0 seconds">
-          <button class="return-control" id="inspect-pair">Inspect frame pairs <span aria-hidden="true">↗</span></button>
+          <span class="video-clock" id="video-clock">00.0 / 30 s</span>
+          <input type="range" id="video-scrub" min="0" max="719" step="1" value="0" aria-label="Seek both videos" aria-valuetext="0 seconds">
+          <select class="speed" id="pair-speed" aria-label="Comparison playback speed"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select>
+          <button class="return-control" id="inspect-pair">Frame pairs <span aria-hidden="true">↗</span></button>
         </div>
       </div>
-      <div class="case-note"><span class="case-id" id="case-id">LT29</span><p id="case-copy">StoryMem puts the ball back in its opening blue tray after moving it to the red one. VisMem reopens the shutter with the ball still in the red tray.</p></div>
       <article class="long-case" aria-labelledby="long-title">
-        <div><p class="kicker">One-minute case study</p><h3 id="long-title">Two balls,<br><i>six planning windows.</i></h3><p>In a separate MiniMax H3 rollout, 12 generated segments span a minute. Two balls are visible in the box at 25 seconds. Both are there when the camera returns at 59 seconds.</p>
-          <div class="long-jumps" role="group" aria-label="Jump to a moment in the one-minute video"><button data-long-time="25">25 s · Before</button><button data-long-time="59">59 s · Return</button></div>
+        <div><p class="kicker">MiniMax H3 · 60 s</p><h3 id="long-title">Two balls <i>in a box.</i></h3>
+          <div class="long-jumps" role="group" aria-label="One-minute video controls"><button data-long-time="25">25 s · Before</button><button data-long-time="59">59 s · Return</button>
+          <select class="speed" id="long-speed" aria-label="One-minute video playback speed"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select></div>
         </div>
-        <video id="long-video" class="long-player" controls playsinline preload="none" width="896" height="512" poster="assets/frames/box-return.webp" aria-label="60-second MiniMax H3 box sequence"><source src="assets/media/box-60s.mp4" type="video/mp4"></video>
+        <video id="long-video" class="long-player" controls controlslist="noplaybackrate" playsinline preload="none" width="896" height="512" poster="assets/frames/box-return.webp" aria-label="60-second MiniMax H3 box sequence"><source src="assets/media/box-60s.mp4" type="video/mp4"></video>
       </article>
     </section>
 
     <section class="results-section" id="results" aria-labelledby="results-title">
       <div class="wrap">
         <p class="kicker">Quantitative results</p>
-        <div class="section-lead"><h2 id="results-title">Consistency <i>on revisit.</i></h2><p>48 matched scripts, four segments per video, and one 20-second rollout per configuration and script. All nine configurations use Pika H3 Flex.</p></div>
-        <div class="result-switch" role="group" aria-label="Select a comparison table"><button data-table="baselines" aria-pressed="true">Baselines</button><button data-table="ablations" aria-pressed="false">Memory ablations</button><button data-table="planners" aria-pressed="false">Planners</button></div>
+        <div class="section-lead"><h2 id="results-title">Consistency <i>on revisit.</i></h2><p>48 matched scripts · 20 seconds each · Pika H3 Flex</p></div>
+        <div class="result-switch" role="group" aria-label="Select a comparison table"><button data-table="baselines" aria-pressed="true">Baselines</button><button data-table="ablations" aria-pressed="false">Ablations</button><button data-table="planners" aria-pressed="false">Planning models</button></div>
         <div class="table-wrap" tabindex="0" aria-label="Scrollable results table"><table id="scores"><caption class="sr-only" id="table-label">Baseline comparison on 48 prompt sets</caption>
+          <colgroup><col class="name-col"><col><col><col><col></colgroup>
           <thead><tr><th scope="col" id="row-label">Method</th><th scope="col">Valid revisits ↑</th><th scope="col">State errors ↓</th><th scope="col">CLIP-I ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
           <tbody>
             <tr><th scope="row">Last-frame continuation</th><td>39/48</td><td>40</td><td>0.71470</td><td>0.43804</td></tr>
             <tr><th scope="row">MotionContext</th><td>40/48</td><td>42</td><td>0.76750</td><td>0.39473</td></tr>
             <tr><th scope="row">StoryMem keyframes</th><td>45/48</td><td>33</td><td>0.87601</td><td>0.25443</td></tr>
-            <tr class="ours"><th scope="row">VisMem</th><td>47/48</td><td>2</td><td>0.97167</td><td>0.09557</td></tr>
+            <tr class="ours"><th scope="row">VisMem</th><td><strong>47/48</strong></td><td><strong>2</strong></td><td><strong>0.97167</strong></td><td><strong>0.09557</strong></td></tr>
           </tbody>
         </table></div>
-        <p class="result-reading" id="result-reading">VisMem made 2 annotated state errors, compared with 33 for the StoryMem-inspired keyframe policy on the same generator.</p>
-        <p class="table-note">A valid revisit brings the original region back into view. State errors are annotated separately across all 48 videos per row. CLIP-I and LPIPS are median similarities and distances, respectively, between each video’s annotated frame pair.</p>
+        <details class="table-note"><summary>How to read the metrics</summary><p>A valid revisit brings the original region back into view. State errors are annotated across all 48 videos per row. CLIP-I and LPIPS are the median similarity and perceptual distance between annotated frame pairs.</p></details>
       </div>
     </section>
 
@@ -153,7 +177,7 @@
     </section>
   </main>
   <footer class="footer"><div class="wrap"><a class="wordmark" href="#top">Vis<i>Mem</i></a><span>HUST <b>·</b> CWI <b>·</b> University of Trento</span><a class="back" href="#top">Back to top ↑</a></div></footer>
-  <dialog id="viewer" aria-labelledby="viewer-title"><div class="dialog-head"><h3 id="viewer-title">Frame viewer</h3><button id="close-viewer" aria-label="Close frame viewer">✕</button></div><div id="viewer-content"></div><div class="dialog-nav" id="viewer-nav"><button id="prev-frame" aria-label="Previous frame">←</button><span id="viewer-count"></span><button id="next-frame" aria-label="Next frame">→</button></div></dialog>
+  <dialog id="viewer" aria-labelledby="viewer-title"><div class="dialog-head"><h3 id="viewer-title">Frame pairs</h3><button id="close-viewer" aria-label="Close frame viewer">✕</button></div><div id="viewer-content"></div></dialog>
   <div class="sr-only" id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
