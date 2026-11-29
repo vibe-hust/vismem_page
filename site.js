@@ -39,40 +39,23 @@ const cases = {
   headband: { title: 'Teal headband', group: 'pika', baseline: 'Auto-Compact', frames: [[190, 479], [203, 479]] }
 };
 
-const viewer = one('#viewer');
-function showPairs(key) {
+function updateFramePairs(key) {
   const data = cases[key];
-  const grid = document.createElement('div');
-  grid.className = 'pair-grid';
-  ['compare', 'vismem'].forEach((variant, methodIndex) => {
-    const column = document.createElement('section');
-    const name = methodIndex === 0 ? data.baseline : 'VisMem';
-    const title = document.createElement('h4');
-    title.textContent = name;
-    column.append(title);
-    ['before', 'return'].forEach((phase, i) => {
-      const fig = document.createElement('figure');
-      fig.className = 'frame-pair';
-      const img = document.createElement('img');
-      img.src = framesDir + key + '-' + variant + '-' + phase + '.webp';
-      img.alt = data.title + ', ' + name + ', ' + phase + ' frame.';
-      const caption = document.createElement('figcaption');
-      caption.textContent = (i ? 'Return' : 'Before') + ' · ' + (data.frames[methodIndex][i] / 24).toFixed(2) + ' s';
-      fig.append(caption, img);
-      column.append(fig);
+  all('[data-pair-column]').forEach((column, i) => {
+    const variant = column.dataset.pairColumn;
+    const method = variant === 'compare' ? data.baseline : 'VisMem';
+    all('.frame-pair', column).forEach((figure, j) => {
+      const phase = j === 0 ? 'before' : 'return';
+      const image = one('img', figure);
+      image.src = framesDir + key + '-' + variant + '-' + phase + '.webp';
+      image.alt = data.title + ', ' + method + ', ' + phase + ' frame.';
+      const seconds = data.frames[i][j] / 24;
+      const stamp = one('time', figure);
+      stamp.dateTime = 'PT' + seconds.toFixed(3) + 'S';
+      stamp.textContent = seconds.toFixed(2) + ' s';
     });
-    grid.append(column);
   });
-  one('#viewer-content').replaceChildren(grid);
-  one('#viewer-title').textContent = data.title + ' · frame pairs';
-  viewer.showModal();
 }
-one('#close-viewer').addEventListener('click', () => viewer.close());
-viewer.addEventListener('click', event => {
-  if (event.target !== viewer) return;
-  const rect = viewer.getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) viewer.close();
-});
 
 function playbackSpeed(select, videos) {
   function apply() {
@@ -93,7 +76,10 @@ function initComparison() {
   const [master, peer] = videos;
   const play = one('#video-play'), slider = one('#video-scrub'), clock = one('#video-clock');
   const buttons = all('[data-case]'), groups = all('[data-collection]');
-  const applySpeed = playbackSpeed(one('#pair-speed'), videos);
+  const rate = one('#pair-speed');
+  const applySpeed = playbackSpeed(rate, videos);
+  let manualRate = false;
+  rate.addEventListener('change', () => { manualRate = true; });
   const remembered = {minimax: 'cafe', pika: 'trays'};
   const pendingSeeks = new Map();
   let current = 'cafe', duration = 30;
@@ -170,6 +156,8 @@ function initComparison() {
     duration = data.group === 'minimax' ? 30 : 20;
     slider.max = duration * 24 - 1;
     one('#baseline-name').textContent = data.baseline;
+    updateFramePairs(key);
+    if (!manualRate) rate.value = key === 'cafe' ? '2' : '3';
     videos.forEach((video, i) => {
       const variant = i === 0 ? 'compare' : 'vismem';
       pendingSeeks.delete(video);
@@ -197,7 +185,6 @@ function initComparison() {
   master.addEventListener('ended', () => { userPaused = true; pause(); reportTime(duration); });
   slider.addEventListener('input', () => seekBoth(Number(slider.value) / 24));
   play.addEventListener('click', toggle);
-  one('#inspect-pair').addEventListener('click', () => { userPaused = true; pause(); showPairs(current); });
   buttons.forEach(button => button.addEventListener('click', () => selectCase(button.dataset.case)));
   groups.forEach(button => button.addEventListener('click', () => selectCase(remembered[button.dataset.collection])));
   one('#watch-return').addEventListener('click', () => {
@@ -209,7 +196,7 @@ function initComparison() {
   watchPlaybackArea(one('.video-grid'), visible => {
     inView = visible;
     if (!visible || motionPreference.matches) pause();
-    else if (!userPaused && !viewer.open) start();
+    else if (!userPaused) start();
   });
 }
 

@@ -58,7 +58,7 @@
           </ol>
         </figcaption>
         <div class="teaser-screen">
-          <video id="teaser-video" src="assets/media/cafe-teaser.mp4" poster="assets/frames/cafe-teaser.webp" muted playsinline controls preload="metadata" width="1008" height="576" aria-label="A café customer leaves a blue cup on her table, picks up cutlery, then turns to come back."></video>
+          <video id="teaser-video" src="assets/media/cafe-teaser.mp4" poster="assets/frames/cafe-teaser.webp" muted playsinline controls preload="metadata" width="1008" height="576" aria-label="The blue cup and pastry come into close-up before the customer leaves for cutlery and turns back."></video>
           <div class="teaser-cut" aria-hidden="true">Back at the <i>table…</i></div>
           <button class="screen-control" id="teaser-play" aria-label="Play café teaser" hidden><span class="play-icon" aria-hidden="true"></span></button>
         </div>
@@ -80,9 +80,8 @@
           <div class="studio-body">
             <div class="monitor">
               <div class="monitor-screen">
-                <video id="method-video" src="assets/media/market-trace.mp4" poster="assets/frames/market-start.webp" muted playsinline controls preload="none" width="896" height="512" aria-label="Market footage, the retrieved scale frame, and the generated continuation."></video>
+                <video id="method-video" src="assets/media/market-trace.mp4" poster="assets/frames/market-start.webp" muted playsinline controls preload="none" width="896" height="512" aria-label="The vendor weighs the greens, collects a bag and brings it back to the scale. The archive lookup runs beside the footage."></video>
                 <span class="frame-clock" id="source-clock" aria-hidden="true">01.67 s</span>
-                <div class="crop-window" aria-hidden="true" hidden></div>
               </div>
               <div class="monitor-caption"><code id="method-op">TIMELINE</code><p id="method-line">The vendor weighs the greens. VisMem records the scale and its contents.</p></div>
             </div>
@@ -97,15 +96,21 @@
                 </div>
               </div>
               <div class="inputs-block">
-                <div class="bench-heading"><h3>Generator inputs</h3></div>
-                <div class="input-pair">
-                  <figure class="input-frame"><div class="slot" id="endpoint-slot"><img src="assets/frames/market-endpoint.webp" width="1000" height="571" alt="The last frame of the preceding clip anchors the vendor’s current pose." loading="lazy"></div><figcaption>Latest frame</figcaption></figure>
-                  <span class="input-plus" aria-hidden="true">+</span>
-                  <figure class="input-frame"><div class="slot" id="crop-slot"><img src="assets/frames/market-crop.webp" width="606" height="408" alt="Cropped reference of the pan, scale and greens." loading="lazy"></div><figcaption>Selected crop</figcaption></figure>
+                <div class="bench-heading"><h3 id="desk-title">Generator inputs</h3></div>
+                <div class="reference-desk">
+                  <div class="input-pair">
+                    <figure class="input-frame"><div class="slot" id="endpoint-slot"><img src="assets/frames/market-endpoint.webp" width="700" height="400" alt="The vendor holds the bag at the end of the preceding clip." loading="lazy"></div><figcaption>Latest frame</figcaption></figure>
+                    <span class="input-plus" aria-hidden="true">+</span>
+                    <figure class="input-frame"><div class="slot" id="crop-slot"><img src="assets/frames/market-crop.webp" width="606" height="408" alt="The selected crop shows the scale, pan and leafy greens." loading="lazy"></div><figcaption>Selected crop</figcaption></figure>
+                  </div>
+                  <div class="frame-inspector" hidden aria-hidden="true">
+                    <img src="assets/frames/market-archive.webp" alt="" width="1000" height="571" loading="lazy">
+                    <div class="crop-window" hidden></div>
+                  </div>
+                  <img class="flying-crop" hidden src="assets/frames/market-crop.webp" width="606" height="408" alt="" aria-hidden="true">
                 </div>
               </div>
             </aside>
-            <img class="flying-crop" hidden src="assets/frames/market-crop.webp" width="606" height="408" alt="" aria-hidden="true">
           </div>
         </div>
       </div>
@@ -125,14 +130,23 @@
       <div class="comparison-player">
         <div class="video-grid">
           <figure><figcaption><span class="method-key plain"></span><strong id="baseline-name">MotionContext + summary</strong></figcaption><video id="video-compare" muted playsinline preload="none" width="896" height="512" poster="assets/frames/cafe-compare-open.webp" aria-label="Street café, MotionContext with summary" controls src="assets/media/cafe-compare.mp4"></video></figure>
-          <figure><figcaption><span class="method-key"></span><strong>VisMem</strong></figcaption><video id="video-vismem" muted playsinline preload="none" width="896" height="512" poster="assets/frames/cafe-vismem-open.webp" aria-label="Street café, VisMem" controls src="assets/media/cafe-vismem.mp4"></video></figure>
+          <figure><figcaption><span class="method-key"></span><strong id="vismem-name">VisMem</strong></figcaption><video id="video-vismem" muted playsinline preload="none" width="896" height="512" poster="assets/frames/cafe-vismem-open.webp" aria-label="Street café, VisMem" controls src="assets/media/cafe-vismem.mp4"></video></figure>
         </div>
         <div class="transport" id="transport" hidden>
           <button class="circle-control" id="video-play" aria-label="Play both videos"><span class="play-icon" aria-hidden="true"></span></button>
           <span class="video-clock" id="video-clock">00.0 / 30 s</span>
           <input type="range" id="video-scrub" min="0" max="719" step="1" value="0" aria-label="Seek both videos" aria-valuetext="0 seconds">
-          <select class="speed" id="pair-speed" aria-label="Comparison playback speed"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select>
-          <button class="return-control" id="inspect-pair">Frame pairs <span aria-hidden="true">↗</span></button>
+          <select class="speed" id="pair-speed" aria-label="Comparison playback speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select>
+        </div>
+        <div class="frame-pairs" role="group" aria-label="Before and return frame pairs">
+          <div class="pair-column" data-pair-column="compare" role="group" aria-labelledby="baseline-name">
+            <figure class="frame-pair"><figcaption><span>Before</span><time datetime="PT4.5S">4.50 s</time></figcaption><img src="assets/frames/cafe-compare-before.webp" width="704" height="402" alt="Street café, MotionContext with summary, before frame." loading="lazy" decoding="async"></figure>
+            <figure class="frame-pair"><figcaption><span>Return</span><time datetime="PT24S">24.00 s</time></figcaption><img src="assets/frames/cafe-compare-return.webp" width="704" height="402" alt="Street café, MotionContext with summary, return frame." loading="lazy" decoding="async"></figure>
+          </div>
+          <div class="pair-column" data-pair-column="vismem" role="group" aria-labelledby="vismem-name">
+            <figure class="frame-pair"><figcaption><span>Before</span><time datetime="PT4.5S">4.50 s</time></figcaption><img src="assets/frames/cafe-vismem-before.webp" width="704" height="402" alt="Street café, VisMem, before frame." loading="lazy" decoding="async"></figure>
+            <figure class="frame-pair"><figcaption><span>Return</span><time datetime="PT24S">24.00 s</time></figcaption><img src="assets/frames/cafe-vismem-return.webp" width="704" height="402" alt="Street café, VisMem, return frame." loading="lazy" decoding="async"></figure>
+          </div>
         </div>
       </div>
       <article class="long-case" aria-labelledby="long-title">
@@ -177,7 +191,6 @@
     </section>
   </main>
   <footer class="footer"><div class="wrap"><a class="wordmark" href="#top">Vis<i>Mem</i></a><span>HUST <b>·</b> CWI <b>·</b> University of Trento</span><a class="back" href="#top">Back to top ↑</a></div></footer>
-  <dialog id="viewer" aria-labelledby="viewer-title"><div class="dialog-head"><h3 id="viewer-title">Frame pairs</h3><button id="close-viewer" aria-label="Close frame viewer">✕</button></div><div id="viewer-content"></div></dialog>
   <div class="sr-only" id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
