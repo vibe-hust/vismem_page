@@ -139,7 +139,7 @@
           <input type="range" id="video-scrub" min="0" max="719" step="1" value="0" aria-label="Seek all visible videos" aria-valuetext="0 seconds">
           <select class="speed" id="pair-speed" aria-label="Comparison playback speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select>
         </div>
-        <div class="method-grid" data-count="3">
+        <div class="method-grid" data-count="4">
           <section class="comparison-card" data-method="vismem" data-asset="cafe-vismem" aria-labelledby="label-vismem">
             <h3 id="label-vismem"><span class="method-key" aria-hidden="true"></span>VisMem</h3>
             <video id="video-vismem" src="assets/media/cafe-vismem.mp4" poster="assets/frames/cafe-vismem-open.webp" muted playsinline preload="none" controls width="896" height="512" aria-label="Street café, VisMem"></video>
@@ -148,12 +148,12 @@
               <figure class="frame-pair"><figcaption><span>Return</span><time datetime="PT24S">24.00 s</time></figcaption><img src="assets/frames/cafe-vismem-return.webp" width="704" height="402" alt="Street café, VisMem, return frame." loading="lazy" decoding="async"></figure>
             </div>
           </section>
-          <section class="comparison-card" data-method="story" hidden aria-labelledby="label-story">
-            <h3 id="label-story" title="StoryMem-style keyframe selection on Pika H3 Flex"><span class="method-key plain" aria-hidden="true"></span>StoryMem keyframes</h3>
-            <video id="video-story" muted playsinline preload="none" controls width="896" height="512" aria-label="StoryMem keyframes"></video>
+          <section class="comparison-card" data-method="story" data-asset="cafe-storymem" aria-labelledby="label-story">
+            <h3 id="label-story" title="StoryMem-inspired keyframe selection"><span class="method-key plain" aria-hidden="true"></span>StoryMem keyframes</h3>
+            <video id="video-story" src="assets/media/cafe-storymem.mp4" poster="assets/frames/cafe-storymem-open.webp" muted playsinline preload="none" controls width="896" height="512" aria-label="Street café, StoryMem keyframes"></video>
             <div class="pair-column" role="group" aria-label="Before and return frames for StoryMem keyframes">
-              <figure class="frame-pair"><figcaption><span>Before</span><time></time></figcaption><img width="704" height="402" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="frame-pair"><figcaption><span>Return</span><time></time></figcaption><img width="704" height="402" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="frame-pair"><figcaption><span>Before</span><time datetime="PT4.5S">4.50 s</time></figcaption><img src="assets/frames/cafe-storymem-before.webp" width="704" height="402" alt="Street café, StoryMem keyframes, before frame." loading="lazy" decoding="async"></figure>
+              <figure class="frame-pair"><figcaption><span>Return</span><time datetime="PT21S">21.00 s</time></figcaption><img src="assets/frames/cafe-storymem-return.webp" width="704" height="402" alt="Street café, StoryMem keyframes, return frame." loading="lazy" decoding="async"></figure>
             </div>
           </section>
           <section class="comparison-card" data-method="compact" data-asset="cafe-compare" aria-labelledby="label-compact">

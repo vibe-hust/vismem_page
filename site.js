@@ -34,6 +34,7 @@ const cases = {
     title: 'Street café', group: 'minimax',
     clips: {
       vismem: clip('cafe-vismem', 108, 576),
+      story: clip('cafe-storymem', 108, 504),
       compact: clip('cafe-compare', 108, 576),
       motion: clip('cafe-motioncontext', 108, 576)
     }
@@ -42,6 +43,7 @@ const cases = {
     title: 'Bookshop', group: 'minimax',
     clips: {
       vismem: clip('bookshop-vismem', 48, 576),
+      story: clip('bookshop-storymem', 48, 576),
       compact: clip('bookshop-compare', 48, 576),
       motion: clip('bookshop-motioncontext', 48, 576)
     }
@@ -50,6 +52,7 @@ const cases = {
     title: 'Market stall', group: 'minimax',
     clips: {
       vismem: clip('market-vismem', 108, 576),
+      story: clip('market-storymem', 108, 504),
       compact: clip('market-compare', 108, 576),
       motion: clip('market-motioncontext', 108, 576)
     }
