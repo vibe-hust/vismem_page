@@ -73,9 +73,11 @@ h2 i{font-weight:400;color:#346c54}
 .method-focus { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: .81rem; }
 .method-focus select { max-width: 100%; background: #fff; color: var(--ink); border: 1px solid #bdccbd; border-radius: 8px; padding: 7px 6px 7px 10px; font: 550 .83rem var(--sans); cursor: pointer; }
 .comparison-player .transport { border: 1px solid var(--line); background: #f4f6ef; border-radius: 10px; margin: 0 0 10px; }
-.method-grid { --card-width: calc((100% - 20px) / 3); display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 10px; }
-.method-grid[data-count="2"] { --card-width: calc((100% - 10px) / 2); }
-.comparison-card { flex: 0 0 var(--card-width); min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #f7f8f2; }
+.method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.method-grid:is([data-count="2"], [data-count="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.method-grid[data-count="5"] { grid-template-columns: minmax(0, 2.25fr) repeat(2, minmax(0, 1fr)); }
+.method-grid[data-count="5"] [data-method="vismem"] { grid-row: span 2; }
+.comparison-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #f7f8f2; }
 .comparison-card[data-method="vismem"] { border-color: #9fbaa6; }
 .comparison-card h3 { display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 9px 12px; background: #eff2ea; color: var(--ink); font: 650 .88rem/1.25 var(--sans); }
 .comparison-card[data-method="vismem"] h3 { background: #e3eee1; color: #1c4833; }
@@ -251,7 +253,8 @@ tbody td strong { font-weight: 750; }
   .citation { grid-template-columns: .55fr 1.45fr; }
 }
 @media (max-width: 800px) {
-  .method-grid { --card-width: calc((100% - 10px) / 2); }
+  .method-grid, .method-grid[data-count="5"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .method-grid:is([data-count="3"], [data-count="5"]) [data-method="vismem"] { grid-column: 1 / -1; grid-row: auto; }
 }
 @media (max-width: 720px) {
   .gallery-lead { grid-template-columns: 1fr; gap: 16px; }
@@ -328,7 +331,8 @@ tbody td strong { font-weight: 750; }
   .transport { display: grid; grid-template-columns: auto 1fr auto; }
   .transport input { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 6px 0 3px; }
   .pair-column { grid-template-columns: 1fr; gap: 8px; }
-  .method-grid, .method-grid[data-count="2"] { gap: 6px; --card-width: calc((100% - 6px) / 2); }
+  .method-grid { gap: 6px; }
+  .method-grid:is([data-count="3"], [data-count="5"]) [data-method="vismem"] .pair-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .method-focus select { padding-block: 5px; }
   .footer .wrap { flex-wrap: wrap; }
 }
