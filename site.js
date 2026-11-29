@@ -22,8 +22,8 @@ const traceSteps = [
     copy: 'The planner opens a fresh context and reads a saved event. The greens were resting in the scale pan.'
   },
   {
-    frame: 'market-reset', stamp: '20.04 s · search issued', op: 'search_frames("scale", before=5.2 s)',
-    alt: 'The earlier window-reset frame remains on screen while the archive is searched.',
+    frame: 'market-search', stamp: '20.04 s · search issued', op: 'search_frames("scale", before=5.2 s)',
+    alt: 'The market at the time the planner searches for the scale in the first 5.2 seconds of the video.',
     copy: 'The next shot places the opened bag beside the scale. Searching the first 5.2 seconds turns up a view of the weighed greens.'
   },
   {
