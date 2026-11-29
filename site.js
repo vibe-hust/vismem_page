@@ -27,35 +27,74 @@ function watchPlaybackArea(element, onChange) {
   motionPreference.addEventListener('change', report);
 }
 
-const summaryMethod = 'MotionContext + summary';
-const keyframeMethod = 'StoryMem keyframes';
+// Each entry names a web encode and its two source-frame checkpoints at 24 fps.
+const clip = (asset, before, revisit) => ({asset, before, revisit});
 const cases = {
-  cafe: { title: 'Street café', group: 'minimax', baseline: summaryMethod, frames: [[108, 576], [108, 576]] },
-  bookshop: { title: 'Bookshop', group: 'minimax', baseline: summaryMethod, frames: [[48, 576], [48, 576]] },
-  market: { title: 'Market stall', group: 'minimax', baseline: summaryMethod, frames: [[108, 576], [108, 576]] },
-  trays: { title: 'Tray swap', group: 'pika', baseline: keyframeMethod, frames: [[241, 479], [244, 479]] },
-  clay: { title: 'Clay disk', group: 'pika', baseline: keyframeMethod, frames: [[228, 479], [232, 479]] },
-  robot: { title: 'Parking robot', group: 'pika', baseline: keyframeMethod, frames: [[138, 479], [164, 456]] },
-  headband: { title: 'Teal headband', group: 'pika', baseline: 'Auto-Compact', frames: [[190, 479], [203, 479]] }
+  cafe: {
+    title: 'Street café', group: 'minimax',
+    clips: {
+      vismem: clip('cafe-vismem', 108, 576),
+      compact: clip('cafe-compare', 108, 576),
+      motion: clip('cafe-motioncontext', 108, 576)
+    }
+  },
+  bookshop: {
+    title: 'Bookshop', group: 'minimax',
+    clips: {
+      vismem: clip('bookshop-vismem', 48, 576),
+      compact: clip('bookshop-compare', 48, 576),
+      motion: clip('bookshop-motioncontext', 48, 576)
+    }
+  },
+  market: {
+    title: 'Market stall', group: 'minimax',
+    clips: {
+      vismem: clip('market-vismem', 108, 576),
+      compact: clip('market-compare', 108, 576),
+      motion: clip('market-motioncontext', 108, 576)
+    }
+  },
+  trays: {
+    title: 'Tray swap', group: 'pika',
+    clips: {
+      vismem: clip('trays-vismem', 244, 479),
+      story: clip('trays-compare', 241, 479),
+      compact: clip('trays-compact', 232, 479),
+      motion: clip('trays-motioncontext', 232, 479),
+      last: clip('trays-last-frame', 252, 479)
+    }
+  },
+  clay: {
+    title: 'Clay disk', group: 'pika',
+    clips: {
+      vismem: clip('clay-vismem', 232, 479),
+      story: clip('clay-compare', 228, 479),
+      compact: clip('clay-compact', 240, 479),
+      motion: clip('clay-motioncontext', 232, 456),
+      last: clip('clay-last-frame', 228, 456)
+    }
+  },
+  robot: {
+    title: 'Parking robot', group: 'pika',
+    clips: {
+      vismem: clip('robot-vismem', 164, 456),
+      story: clip('robot-compare', 138, 479),
+      compact: clip('robot-compact', 150, 479),
+      motion: clip('robot-motioncontext', 105, 479),
+      last: clip('robot-last-frame', 120, 479)
+    }
+  },
+  headband: {
+    title: 'Teal headband', group: 'pika',
+    clips: {
+      vismem: clip('headband-vismem', 203, 479),
+      story: clip('headband-storymem', 185, 453),
+      compact: clip('headband-compare', 190, 479),
+      motion: clip('headband-motioncontext', 179, 479),
+      last: clip('headband-last-frame', 190, 479)
+    }
+  }
 };
-
-function updateFramePairs(key) {
-  const data = cases[key];
-  all('[data-pair-column]').forEach((column, i) => {
-    const variant = column.dataset.pairColumn;
-    const method = variant === 'compare' ? data.baseline : 'VisMem';
-    all('.frame-pair', column).forEach((figure, j) => {
-      const phase = j === 0 ? 'before' : 'return';
-      const image = one('img', figure);
-      image.src = framesDir + key + '-' + variant + '-' + phase + '.webp';
-      image.alt = data.title + ', ' + method + ', ' + phase + ' frame.';
-      const seconds = data.frames[i][j] / 24;
-      const stamp = one('time', figure);
-      stamp.dateTime = 'PT' + seconds.toFixed(3) + 'S';
-      stamp.textContent = seconds.toFixed(2) + ' s';
-    });
-  });
-}
 
 function playbackSpeed(select, videos) {
   function apply() {
@@ -72,20 +111,24 @@ function playbackSpeed(select, videos) {
 }
 
 function initComparison() {
-  const videos = [one('#video-compare'), one('#video-vismem')];
-  const [master, peer] = videos;
+  const grid = one('.method-grid');
+  const tracks = all('.comparison-card', grid).map(card => ({
+    method: card.dataset.method,
+    card,
+    name: one('h3', card).textContent.trim(),
+    video: one('video', card),
+    frames: all('.frame-pair', card),
+    asset: card.dataset.asset || null,
+    pendingTime: null
+  }));
+  const master = tracks.find(track => track.method === 'vismem');
   const play = one('#video-play'), slider = one('#video-scrub'), clock = one('#video-clock');
-  const buttons = all('[data-case]'), groups = all('[data-collection]');
-  const rate = one('#pair-speed');
-  const applySpeed = playbackSpeed(rate, videos);
-  let manualRate = false;
-  rate.addEventListener('change', () => { manualRate = true; });
+  const caseButtons = all('[data-case]'), groupButtons = all('[data-collection]');
+  const rate = one('#pair-speed'), focus = one('#method-focus');
+  const applySpeed = playbackSpeed(rate, tracks.map(track => track.video));
   const remembered = {minimax: 'cafe', pika: 'trays'};
-  const pendingSeeks = new Map();
-  let current = 'cafe', duration = 30;
+  let current = 'cafe', duration = 30, visible = [], manualRate = false;
   let inView = false, userPaused = false, playing = false, version = 0, animation;
-  videos.forEach(video => { video.controls = false; });
-  one('#transport').hidden = false;
 
   function reportTime(time) {
     const seconds = Math.min(duration, Math.max(0, time));
@@ -94,15 +137,25 @@ function initComparison() {
     slider.setAttribute('aria-valuetext', seconds.toFixed(1) + ' seconds');
   }
 
-  function seekBoth(time) {
-    videos.forEach(video => {
-      if (video.readyState >= 1) video.currentTime = time;
-      else {
-        pendingSeeks.set(video, time);
-        video.preload = 'auto';
-        if (video.networkState === HTMLMediaElement.NETWORK_IDLE) video.load();
-      }
-    });
+  function seekTrack(track, time) {
+    const video = track.video;
+    if (video.readyState >= 1) {
+      track.pendingTime = null;
+      video.currentTime = time;
+    } else {
+      track.pendingTime = time;
+      video.preload = 'auto';
+      if (video.networkState === HTMLMediaElement.NETWORK_IDLE) video.load();
+    }
+  }
+
+  function seekAll(time) {
+    visible.forEach(track => seekTrack(track, time));
+    reportTime(time);
+  }
+
+  function alignFollowers(time) {
+    visible.forEach(track => { if (track !== master) seekTrack(track, time); });
     reportTime(time);
   }
 
@@ -110,28 +163,33 @@ function initComparison() {
     version++;
     playing = false;
     cancelAnimationFrame(animation);
-    videos.forEach(video => video.pause());
+    visible.forEach(track => track.video.pause());
     icon(play, false);
-    play.setAttribute('aria-label', 'Play both videos');
+    play.setAttribute('aria-label', 'Play comparison');
   }
 
   function sync() {
     if (!playing) return;
-    reportTime(master.currentTime);
-    if (!master.seeking && !peer.seeking && master.readyState >= 3 && peer.readyState >= 3 &&
-        Math.abs(master.currentTime - peer.currentTime) > .18) peer.currentTime = master.currentTime;
+    const leader = master.video, time = leader.currentTime;
+    reportTime(time);
+    if (!leader.seeking && leader.readyState >= 3) {
+      for (const {video} of visible) {
+        if (video !== leader && !video.seeking && video.readyState >= 3 &&
+            Math.abs(video.currentTime - time) > .16) video.currentTime = time;
+      }
+    }
     animation = requestAnimationFrame(sync);
   }
 
   async function start() {
     if (playing) return;
-    if (master.ended || master.currentTime >= duration - .05) seekBoth(0);
+    if (master.video.ended || master.video.currentTime >= duration) seekAll(0);
     playing = true;
     const attempt = ++version;
     icon(play, true);
-    play.setAttribute('aria-label', 'Pause both videos');
+    play.setAttribute('aria-label', 'Pause comparison');
     try {
-      await Promise.all(videos.map(video => video.play()));
+      await Promise.all(visible.map(track => track.video.play()));
       if (attempt === version) sync();
     } catch {
       if (attempt === version) pause();
@@ -140,62 +198,128 @@ function initComparison() {
 
   function toggle() {
     userPaused = playing;
-    if (playing) pause();
-    else start();
+    if (playing) {
+      pause();
+      alignFollowers(master.pendingTime ?? master.video.currentTime);
+    } else start();
+  }
+
+  function loadTrack(track, clip) {
+    if (track.asset === clip.asset) return;
+    const {video} = track;
+    track.asset = clip.asset;
+    track.pendingTime = null;
+    video.poster = framesDir + clip.asset + '-open.webp';
+    video.preload = inView ? 'metadata' : 'none';
+    video.src = 'assets/media/' + clip.asset + '.mp4';
+    video.setAttribute('aria-label', cases[current].title + ', ' + track.name);
+    video.load();
+    track.frames.forEach((figure, i) => {
+      const phase = i === 0 ? 'before' : 'return';
+      const seconds = (i === 0 ? clip.before : clip.revisit) / 24;
+      const image = one('img', figure), stamp = one('time', figure);
+      image.src = framesDir + clip.asset + '-' + phase + '.webp';
+      image.alt = cases[current].title + ', ' + track.name + ', ' + phase + ' frame.';
+      stamp.dateTime = 'PT' + seconds.toFixed(3) + 'S';
+      stamp.textContent = seconds.toFixed(2) + ' s';
+    });
+  }
+
+  function renderView() {
+    const clips = cases[current].clips;
+    const selected = focus.value || 'all';
+    visible = [];
+    for (const track of tracks) {
+      const clip = clips[track.method];
+      const show = clip && (selected === 'all' || track === master || selected === track.method);
+      track.card.hidden = !show;
+      if (show) {
+        loadTrack(track, clip);
+        visible.push(track);
+      } else if (track.asset && track.asset !== clip?.asset) {
+        // Release the previous scene's decoder. A hidden view of the current scene can be reused.
+        track.asset = null;
+        track.pendingTime = null;
+        track.video.removeAttribute('src');
+        track.video.removeAttribute('poster');
+        track.video.load();
+      }
+    }
+    grid.dataset.count = visible.length;
+    applySpeed();
+  }
+
+  function configureFocus() {
+    const available = cases[current].clips;
+    const selected = focus.value;
+    focus.replaceChildren(new Option('All methods', 'all'));
+    for (const track of tracks) {
+      if (track !== master && available[track.method]) focus.add(new Option(track.name, track.method));
+    }
+    focus.value = available[selected] ? selected : 'all';
   }
 
   function selectCase(key) {
-    const data = cases[key];
-    remembered[data.group] = key;
-    pressed(groups, groups.find(button => button.dataset.collection === data.group));
-    pressed(buttons, buttons.find(button => button.dataset.case === key));
-    buttons.forEach(button => { button.hidden = cases[button.dataset.case].group !== data.group; });
-    if (current === key) return;
+    if (key === current) return;
     pause();
     current = key;
+    const data = cases[key];
+    remembered[data.group] = key;
     duration = data.group === 'minimax' ? 30 : 20;
     slider.max = duration * 24 - 1;
-    one('#baseline-name').textContent = data.baseline;
-    updateFramePairs(key);
+    pressed(groupButtons, groupButtons.find(button => button.dataset.collection === data.group));
+    pressed(caseButtons, caseButtons.find(button => button.dataset.case === key));
+    caseButtons.forEach(button => { button.hidden = cases[button.dataset.case].group !== data.group; });
     if (!manualRate) rate.value = key === 'cafe' ? '2' : '3';
-    videos.forEach((video, i) => {
-      const variant = i === 0 ? 'compare' : 'vismem';
-      pendingSeeks.delete(video);
-      video.poster = framesDir + key + '-' + variant + '-open.webp';
-      video.preload = 'metadata';
-      video.src = 'assets/media/' + key + '-' + variant + '.mp4';
-      video.setAttribute('aria-label', data.title + ', ' + (i === 0 ? data.baseline : 'VisMem'));
-      video.load();
-    });
-    applySpeed();
+    configureFocus();
+    renderView();
     reportTime(0);
     userPaused = false;
     if (inView && !motionPreference.matches) start();
   }
 
-  videos.forEach(video => {
-    video.addEventListener('loadedmetadata', () => {
-      if (pendingSeeks.has(video)) {
-        video.currentTime = pendingSeeks.get(video);
-        pendingSeeks.delete(video);
-      }
+  tracks.forEach(track => {
+    track.video.controls = false;
+    track.video.addEventListener('loadedmetadata', () => {
+      if (track.pendingTime !== null) seekTrack(track, track.pendingTime);
     });
-    video.addEventListener('click', toggle);
+    track.video.addEventListener('click', toggle);
   });
-  master.addEventListener('ended', () => { userPaused = true; pause(); reportTime(duration); });
-  slider.addEventListener('input', () => seekBoth(Number(slider.value) / 24));
+  master.video.addEventListener('ended', () => {
+    userPaused = true;
+    pause();
+    alignFollowers(duration);
+  });
+  slider.addEventListener('input', () => {
+    if (!playing) userPaused = true;
+    seekAll(Number(slider.value) / 24);
+  });
   play.addEventListener('click', toggle);
-  buttons.forEach(button => button.addEventListener('click', () => selectCase(button.dataset.case)));
-  groups.forEach(button => button.addEventListener('click', () => selectCase(remembered[button.dataset.collection])));
+  rate.addEventListener('change', () => { manualRate = true; });
+  focus.addEventListener('change', () => {
+    const resume = playing;
+    const time = master.pendingTime ?? master.video.currentTime;
+    pause();
+    renderView();
+    alignFollowers(time);
+    if (resume) start();
+  });
+  caseButtons.forEach(button => button.addEventListener('click', () => selectCase(button.dataset.case)));
+  groupButtons.forEach(button => button.addEventListener('click', () => selectCase(remembered[button.dataset.collection])));
   one('#watch-return').addEventListener('click', () => {
     selectCase('cafe');
-    seekBoth(19);
+    seekAll(19);
     userPaused = false;
-    if (!motionPreference.matches) start();
+    if (inView && !motionPreference.matches) start();
   });
-  watchPlaybackArea(one('.video-grid'), visible => {
-    inView = visible;
-    if (!visible || motionPreference.matches) pause();
+
+  configureFocus();
+  renderView();
+  one('#transport').hidden = false;
+  one('.method-focus').hidden = false;
+  watchPlaybackArea(grid, visibleOnScreen => {
+    inView = visibleOnScreen;
+    if (!inView || motionPreference.matches) pause();
     else if (!userPaused) start();
   });
 }
