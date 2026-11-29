@@ -33,7 +33,7 @@ const cases = {
   cafe: {
     title: 'Street café', group: 'minimax',
     clips: {
-      vismem: clip('cafe-vismem', 108, 576),
+      vismem: clip('cafe-vismem', 108, 600),
       story: clip('cafe-storymem', 108, 504),
       compact: clip('cafe-compare', 108, 576),
       motion: clip('cafe-motioncontext', 108, 576)
