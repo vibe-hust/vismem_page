@@ -100,6 +100,7 @@ const cases = {
 };
 
 function playbackSpeed(select, videos) {
+  select.value = '1';
   function apply() {
     const speed = Number(select.value);
     videos.forEach(video => {
@@ -110,6 +111,7 @@ function playbackSpeed(select, videos) {
   apply();
   videos.forEach(video => video.addEventListener('loadedmetadata', apply));
   select.addEventListener('change', apply);
+  select.closest('label').hidden = false;
   return apply;
 }
 
@@ -130,7 +132,7 @@ function initComparison() {
   const rate = one('#pair-speed'), focus = one('#method-focus');
   const applySpeed = playbackSpeed(rate, tracks.map(track => track.video));
   const remembered = {minimax: 'cafe', pika: 'trays'};
-  let current = 'cafe', duration = 30, visible = [], manualRate = false;
+  let current = 'cafe', duration = 30, visible = [];
   let inView = false, userPaused = false, playing = false, version = 0, animation;
 
   function reportTime(time) {
@@ -273,7 +275,6 @@ function initComparison() {
     pressed(groupButtons, groupButtons.find(button => button.dataset.collection === data.group));
     pressed(caseButtons, caseButtons.find(button => button.dataset.case === key));
     caseButtons.forEach(button => { button.hidden = cases[button.dataset.case].group !== data.group; });
-    if (!manualRate) rate.value = key === 'cafe' ? '2' : '3';
     configureFocus();
     renderView();
     reportTime(0);
@@ -298,7 +299,6 @@ function initComparison() {
     seekAll(Number(slider.value) / 24);
   });
   play.addEventListener('click', toggle);
-  rate.addEventListener('change', () => { manualRate = true; });
   focus.addEventListener('change', () => {
     const resume = playing;
     const time = master.pendingTime ?? master.video.currentTime;
@@ -393,6 +393,7 @@ function initTables() {
 
 function initLongVideo() {
   const video = one('#long-video');
+  video.controlsList?.add('noplaybackrate');
   playbackSpeed(one('#long-speed'), [video]);
   let requestedTime = null;
   video.addEventListener('loadedmetadata', () => {

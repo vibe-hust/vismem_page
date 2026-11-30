@@ -65,48 +65,53 @@
   const teaser = one('#teaser-video');
   const beats = all('.teaser-beats li');
   const cut = one('.teaser-cut');
+  playbackSpeed(one('#teaser-speed'), [teaser]);
   function drawTeaser(time) {
-    // The two-speed edit holds source frame 108 for a 4.5-second table close-up.
-    const edges = [0, 455 / 48, 659 / 48, 787 / 48];
+    // Frame 108 holds for the table close-up. The return cuts before the reveal.
+    const edges = [0, 694 / 48, 1102 / 48, 1298 / 48];
     beats.forEach((beat, i) => {
       const active = time >= edges[i] && (i === 2 || time < edges[i + 1]);
       if (active) beat.setAttribute('aria-current', 'step');
       else beat.removeAttribute('aria-current');
       beat.style.setProperty('--progress', clamp((time - edges[i]) / (edges[i + 1] - edges[i])));
     });
-    cut.style.opacity = ease(clamp((time - 15.38) / .58));
+    cut.style.opacity = ease(clamp((time - 26.03) / .58));
   }
   connectFilm(teaser, one('#teaser-play'), 'café teaser', drawTeaser);
 
   const studio = one('#studio');
   const video = one('#method-video');
+  playbackSpeed(one('#method-speed'), [video]);
   const desk = one('.reference-desk');
   const inspector = one('.frame-inspector'), outline = one('.crop-window'), floating = one('.flying-crop');
   const inputs = one('.input-pair'), deskTitle = one('#desk-title');
   const cropSlot = one('#crop-slot'), endpoint = one('#endpoint-slot');
   const chapterButtons = all('[data-chapter]'), hits = all('[data-hit]');
   const archive = one('.archive-strip'), lookup = one('#lookup');
+  const noteTime = one('#note-time'), noteEntry = one('#note-entry');
   const op = one('#method-op'), line = one('#method-line'), clock = one('#source-clock');
 
   // Presentation time in seconds. The monitor follows one chronological take.
-  const retrieveAt = 406 / 48, searchAt = 644 / 48;
-  const hitAt = 15, inspectAt = 17.5, bindAt = 21.4, boundAt = 22.85;
-  const generateAt = 23.5, revisitAt = 28, dissolveAt = 33, endAt = 1616 / 48;
+  const retrieveAt = (362 - 40) / 24, searchAt = (481 - 40) / 24;
+  const hitAt = searchAt + 76 / 48, inspectAt = hitAt + 2.5;
+  const cropAt = inspectAt + 1.35, bindAt = inspectAt + 3.9, boundAt = bindAt + 1.45;
+  const generateAt = inspectAt + 6, revisitAt = generateAt + 4.5;
+  const dissolveAt = revisitAt + 5, endAt = 1854 / 48;
   const starts = [0, retrieveAt, inspectAt, generateAt, endAt];
   const archiveTimes = [91, 107, 123, 124].map(frame => frame / 24);
   const region = {x: 134 / 1344, y: 345 / 768, w: 606 / 1344, h: 408 / 768};
   const events = [
-    [0, 'TIMELINE', 'The vendor weighs the greens. VisMem records the scale and its contents.', 'Recording'],
-    [retrieveAt, 'read_timeline', 'A new planning window opens. The timeline points back to the weighed greens.', 'Reading timeline'],
-    [searchAt, 'search_frames("scale")', 'The next shot needs the scale. VisMem searches the first 5.2 seconds.', 'Query · scale'],
-    [hitAt, 'search_frames("scale")', 'The frame at 5.125 s shows the greens resting on the scale.', 'Match · 5.125 s'],
-    [inspectAt, 'inspect_frames', 'VisMem opens the archived frame while the current shot waits at the bag rack.', 'Frame found'],
-    [18.85, 'crop_frame', 'The crop keeps the pan, scale and greens and leaves out the vendor’s earlier pose.', 'Crop selected'],
-    [bindAt, 'commit_plan', 'The last frame and the selected crop become the two visual inputs.', 'Binding crop'],
-    [generateAt, 'MiniMax H3', 'The vendor carries the bag back to the scale.', 'Reference bound'],
-    [revisitAt, 'Revisit', 'The weighed greens are still in the pan beside the bag.', 'Reference bound']
+    [0, 'TIMELINE.md', 'VisMem records when the greens go on the scale and links that entry to frames from the stall.', 'Collecting frames'],
+    [retrieveAt, 'read_timeline', 'After the planning window resets, VisMem reads the entry about weighing the greens.', 'Reading timeline'],
+    [searchAt, 'search_frames("scale")', 'The entry points to the first 5.2 seconds. VisMem searches the Frame Set for the scale.', 'Searching · scale'],
+    [hitAt, 'search_frames("scale")', 'At 5.125 s the vendor has let go. The greens are clearly visible in the pan.', 'Match · 5.125 s'],
+    [inspectAt, 'inspect_frames', 'VisMem opens the selected frame to check what was on the scale.', 'Inspecting frame'],
+    [cropAt, 'crop_frame', 'The crop keeps the greens, pan and scale, leaving out the vendor’s earlier pose.', 'Cropping scale'],
+    [bindAt, 'commit_plan', 'VisMem pairs the latest frame with the selected crop and passes both to the generator.', 'Binding crop'],
+    [generateAt, 'MiniMax H3', 'The latest frame continues the action. The crop shows what belongs on the scale.', 'Reference bound'],
+    [revisitAt, 'Revisit', 'The vendor returns with the bag. The weighed greens are still in the pan.', 'Reference bound']
   ];
-  let geometry, currentEvent = -1, currentChapter = -1, lastTime = 0;
+  let geometry, currentEvent = -1, currentChapter = -1, lastTime = 0, settledEntry = false;
 
   function progress(time, from, to) { return clamp((time - from) / (to - from)); }
 
@@ -142,12 +147,12 @@
   }
 
   function showInspection(time) {
-    const open = ease(progress(time, inspectAt, 18.75));
+    const open = ease(progress(time, inspectAt, inspectAt + 1.25));
     const carry = ease(progress(time, bindAt, boundAt));
-    const fade = ease(progress(time, bindAt, 22.2));
+    const fade = ease(progress(time, bindAt, bindAt + .8));
     const closing = ease(progress(time, dissolveAt, endAt));
     const reduced = motionPreference.matches;
-    const inspecting = time >= inspectAt && time < 22.2;
+    const inspecting = time >= inspectAt && time < bindAt + .8;
     inputs.style.opacity = ((1 - open + fade) * (1 - closing)).toFixed(3);
     deskTitle.textContent = time >= inspectAt && time < bindAt ? 'Archived frame · 5.125 s' : 'Generator inputs';
     endpoint.classList.toggle('filled', time >= searchAt);
@@ -156,22 +161,20 @@
     if (!inspector.hidden) {
       moveImage(inspector, geometry.photo, geometry.tile, geometry.photo, reduced ? 1 : open);
       inspector.style.opacity = 1 - fade;
-      const lock = ease(progress(time, 18.85, 20.1));
-      outline.hidden = time < 18.85;
+      const lock = ease(progress(time, cropAt, cropAt + 1.25));
+      outline.hidden = time < cropAt;
       outline.style.left = lock * region.x * 100 + '%';
       outline.style.top = lock * region.y * 100 + '%';
       outline.style.width = (1 - lock + lock * region.w) * 100 + '%';
       outline.style.height = (1 - lock + lock * region.h) * 100 + '%';
-      outline.style.opacity = progress(time, 18.85, 19.15);
+      outline.style.opacity = progress(time, cropAt, cropAt + .3);
     }
     floating.hidden = !geometry || reduced || !(time >= bindAt && time < boundAt);
     if (!floating.hidden) moveImage(floating, geometry.crop, geometry.crop, geometry.slot, carry);
   }
 
   function sourceTime(time) {
-    if (time < 3.5) return (40 + Math.floor(time * 24)) / 24;
-    if (time < retrieveAt) return (124 + Math.floor((time - 3.5) * 48)) / 24;
-    if (time < searchAt) return (362 + Math.floor((time - retrieveAt) * 24)) / 24;
+    if (time < searchAt) return (40 + Math.floor(time * 24)) / 24;
     if (time < generateAt) return 20;
     return Math.min(588, 481 + Math.floor((time - generateAt) * 24)) / 24;
   }
@@ -195,13 +198,19 @@
       lookup.textContent = status;
     }
     const source = sourceTime(time);
+    const settled = source >= 123 / 24;
+    if (settled !== settledEntry) {
+      settledEntry = settled;
+      noteTime.textContent = settled ? '2.92–5.125 s' : '0–2.92 s';
+      noteEntry.textContent = settled ? 'The vendor releases the greens. They rest in the scale pan.' : 'The vendor places the greens in the scale pan.';
+    }
     clock.textContent = (time >= revisitAt ? 'Revisit · ' : '') + source.toFixed(2).padStart(5, '0') + ' s';
     clock.style.opacity = 1 - ease(progress(time, dissolveAt, endAt));
 
     // The real search returns the newest candidates first. Only the confirmed hit pulses.
     const scan = progress(time, searchAt, hitAt);
     const hit = time < searchAt ? -1 : time < hitAt ? 3 - Math.min(3, Math.floor(scan * 4)) : 2;
-    const lock = progress(time, hitAt, 17.35);
+    const lock = progress(time, hitAt, hitAt + 2.35);
     const pulse = motionPreference.matches ? 0 : Math.sin(3 * Math.PI * lock) ** 2;
     hits[2].style.setProperty('--ring-size', (pulse * 4.5).toFixed(2) + 'px');
     hits[2].style.setProperty('--ring-alpha', (pulse * .82).toFixed(3));
@@ -214,7 +223,7 @@
   }
 
   const seekMethod = connectFilm(video, one('#method-play'), 'method animation', drawStudio, true, studio);
-  const chapterPreviews = [2, hitAt + .3, 20.3, revisitAt + 1.8];
+  const chapterPreviews = [2, hitAt + .3, cropAt + 1.45, revisitAt + 1.8];
   chapterButtons.forEach((button, i) => button.addEventListener('click', () => {
     // Manual stepping also works when autoplay is disabled.
     seekMethod(video.paused ? chapterPreviews[i] : starts[i] + .04);
