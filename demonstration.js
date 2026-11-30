@@ -14,8 +14,7 @@
     function paint() { draw(pendingTime ?? video.currentTime); }
     function updateButton() {
       icon(button, !video.paused);
-      button.classList.toggle('replay', video.ended);
-      const action = video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause';
+      const action = video.paused || video.ended ? 'Play' : 'Pause';
       button.setAttribute('aria-label', action + ' ' + label);
       button.title = button.getAttribute('aria-label');
     }
@@ -51,7 +50,7 @@
     });
     paint();
     updateButton();
-    return function seek(time) {
+    function seek(time) {
       if (video.readyState >= 1) video.currentTime = time;
       else {
         pendingTime = time;
@@ -59,7 +58,13 @@
         video.load();
       }
       draw(time);
-    };
+    }
+    function replay() {
+      userPaused = false;
+      seek(0);
+      start();
+    }
+    return {seek, replay};
   }
 
   const teaser = one('#teaser-video');
@@ -77,7 +82,10 @@
     });
     cut.style.opacity = ease(clamp((time - 26.03) / .58));
   }
-  connectFilm(teaser, one('#teaser-play'), 'café teaser', drawTeaser);
+  const teaserFilm = connectFilm(teaser, one('#teaser-play'), 'café teaser', drawTeaser);
+  const replay = one('#teaser-replay');
+  replay.addEventListener('click', teaserFilm.replay);
+  replay.hidden = false;
 
   const studio = one('#studio');
   const video = one('#method-video');
@@ -240,11 +248,11 @@
     showInspection(time);
   }
 
-  const seekMethod = connectFilm(video, one('#method-play'), 'method animation', drawStudio, true, studio);
+  const methodFilm = connectFilm(video, one('#method-play'), 'method animation', drawStudio, true, studio);
   const chapterPreviews = [2, hitAt + .3, cropAt + 1.45, revisitAt + 1.8];
   chapterButtons.forEach((button, i) => button.addEventListener('click', () => {
     // Manual stepping also works when autoplay is disabled.
-    seekMethod(video.paused ? chapterPreviews[i] : starts[i] + .04);
+    methodFilm.seek(video.paused ? chapterPreviews[i] : starts[i] + .04);
   }));
   const layout = new ResizeObserver(measure);
   layout.observe(one('.studio-body'));
