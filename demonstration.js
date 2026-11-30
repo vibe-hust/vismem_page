@@ -89,9 +89,11 @@
   const chapterButtons = all('[data-chapter]'), hits = all('[data-hit]');
   const archive = one('.archive-strip'), lookup = one('#lookup');
   const noteTime = one('#note-time'), noteEntry = one('#note-entry');
+  const stateEntry = one('#state-entry'), stateSeen = one('#state-seen'), actor = one('#method-actor');
   const op = one('#method-op'), line = one('#method-line'), clock = one('#source-clock');
 
   // Presentation time in seconds. The monitor follows one chronological take.
+  const recordedAt = (124 - 40) / 24;
   const retrieveAt = (362 - 40) / 24, searchAt = (481 - 40) / 24;
   const hitAt = searchAt + 76 / 48, inspectAt = hitAt + 2.5;
   const cropAt = inspectAt + 1.35, bindAt = inspectAt + 3.9, boundAt = bindAt + 1.45;
@@ -101,15 +103,26 @@
   const archiveTimes = [91, 107, 123, 124].map(frame => frame / 24);
   const region = {x: 134 / 1344, y: 345 / 768, w: 606 / 1344, h: 408 / 768};
   const events = [
-    [0, 'TIMELINE.md', 'VisMem records when the greens go on the scale and links that entry to frames from the stall.', 'Collecting frames'],
-    [retrieveAt, 'read_timeline', 'After the planning window resets, VisMem reads the entry about weighing the greens.', 'Reading timeline'],
-    [searchAt, 'search_frames("scale")', 'The entry points to the first 5.2 seconds. VisMem searches the Frame Set for the scale.', 'Searching · scale'],
-    [hitAt, 'search_frames("scale")', 'At 5.125 s the vendor has let go. The greens are clearly visible in the pan.', 'Match · 5.125 s'],
-    [inspectAt, 'inspect_frames', 'VisMem opens the selected frame to check what was on the scale.', 'Inspecting frame'],
-    [cropAt, 'crop_frame', 'The crop keeps the greens, pan and scale, leaving out the vendor’s earlier pose.', 'Cropping scale'],
-    [bindAt, 'commit_plan', 'VisMem pairs the latest frame with the selected crop and passes both to the generator.', 'Binding crop'],
-    [generateAt, 'MiniMax H3', 'The latest frame continues the action. The crop shows what belongs on the scale.', 'Reference bound'],
-    [revisitAt, 'Revisit', 'The vendor returns with the bag. The weighed greens are still in the pan.', 'Reference bound']
+    {at: 0, actor: 'Observation', operation: 'Frame Set', target: 'frames',
+      caption: 'Sample the opening clip as the vendor weighs the greens.'},
+    {at: recordedAt, actor: 'Tool call', operation: 'commit_plan', target: 'memory',
+      caption: 'Save the weighing event and the greens’ location.'},
+    {at: retrieveAt, actor: 'Tool call', operation: 'read_timeline', target: 'timeline',
+      caption: 'After a context reset, the planner loads STATE.md and reads the weighing event.'},
+    {at: searchAt, actor: 'Tool call', operation: 'search_frames("scale")', target: 'frames',
+      caption: 'Search the Frame Set before 5.2 s.'},
+    {at: hitAt, actor: 'Tool call', operation: 'search_frames("scale")', target: 'frames',
+      caption: 'At 5.125 s the vendor’s hands have cleared the pan.'},
+    {at: inspectAt, actor: 'Tool call', operation: 'inspect_frames', target: 'inputs',
+      caption: 'Open the selected frame to check the pan.'},
+    {at: cropAt, actor: 'Tool call', operation: 'crop_frame', target: 'inputs',
+      caption: 'Keep the scale and greens. Exclude the earlier pose.'},
+    {at: bindAt, actor: 'Tool call', operation: 'commit_plan', target: 'inputs',
+      caption: 'Bind the latest frame and selected crop to the generator.'},
+    {at: generateAt, actor: 'Generator', operation: 'MiniMax H3', target: 'inputs',
+      caption: 'Continue from the latest frame, using the crop for the scale’s appearance.'},
+    {at: revisitAt, actor: 'Output', operation: 'Revisit', target: 'state',
+      caption: 'The bag returns. The weighed greens are still in the pan.'}
   ];
   let geometry, currentEvent = -1, currentChapter = -1, lastTime = 0, settledEntry = false;
 
@@ -189,20 +202,25 @@
     }
     chapterButtons.forEach((button, i) =>
       button.style.setProperty('--progress', progress(time, starts[i], starts[i + 1])));
-    const eventIndex = events.findLastIndex(event => time >= event[0]);
+    const eventIndex = events.findLastIndex(event => time >= event.at);
     if (eventIndex !== currentEvent) {
       currentEvent = eventIndex;
-      const [, operation, caption, status] = events[eventIndex];
-      op.textContent = operation;
-      line.textContent = caption;
-      lookup.textContent = status;
+      const event = events[eventIndex];
+      actor.textContent = event.actor;
+      op.textContent = event.operation;
+      op.classList.toggle('tool-name', event.actor === 'Tool call');
+      line.textContent = event.caption;
+      studio.dataset.target = event.target;
+      lookup.textContent = time >= searchAt ? '4 of 5 matches' : time >= recordedAt ? 'Stored frames' : 'Collecting frames';
     }
     const source = sourceTime(time);
-    const settled = source >= 123 / 24;
+    const settled = time >= recordedAt;
     if (settled !== settledEntry) {
       settledEntry = settled;
       noteTime.textContent = settled ? '2.92–5.125 s' : '0–2.92 s';
-      noteEntry.textContent = settled ? 'The vendor releases the greens. They rest in the scale pan.' : 'The vendor places the greens in the scale pan.';
+      noteEntry.textContent = settled ? 'Vendor releases the greens.' : 'Vendor lowers the greens.';
+      stateEntry.textContent = settled ? 'Greens in the scale pan.' : 'Awaiting first observation.';
+      stateSeen.textContent = settled ? 'Last seen 5.125 s' : '';
     }
     clock.textContent = (time >= revisitAt ? 'Revisit · ' : '') + source.toFixed(2).padStart(5, '0') + ' s';
     clock.style.opacity = 1 - ease(progress(time, dissolveAt, endAt));
@@ -228,6 +246,8 @@
     // Manual stepping also works when autoplay is disabled.
     seekMethod(video.paused ? chapterPreviews[i] : starts[i] + .04);
   }));
-  new ResizeObserver(measure).observe(one('.studio-body'));
+  const layout = new ResizeObserver(measure);
+  layout.observe(one('.studio-body'));
+  layout.observe(one('.memory-files'));
   measure();
 })();

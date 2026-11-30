@@ -14,9 +14,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="site.js?v=2" defer></script>
-  <script src="demonstration.js?v=2" defer></script>
+  <script src="demonstration.js?v=3" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#overview">Skip to project</a>
@@ -32,52 +32,48 @@
   </header>
   <main>
     <section class="hero" id="overview" aria-labelledby="title">
-      <div class="hero-layout wrap">
-        <div class="hero-inner">
-          <h1 id="title">Vis<i>Mem</i><span class="sr-only">: Visual Memory Harness for Long Video Consistency</span></h1>
-          <p class="subtitle">Visual Memory Harness for Long Video Consistency</p>
-          <div class="authors">
-            <span><a href="https://openreview.net/profile?id=~Chengsong_Qu1">Chengsong Qu</a><sup>1</sup></span>
-            <span><a href="https://github.com/TetuDegit">Gezhi Zhu</a><sup>1</sup></span>
-            <span><a href="https://www.cwi.nl/en/people/xuemei-zhou/">Xuemei Zhou</a><sup>2</sup></span>
-            <span><a href="https://tenglon.github.io/">Teng Long</a><sup>3</sup></span>
-            <span><a href="https://taohu.me/">Vincent Tao Hu</a><sup>1</sup></span>
-          </div>
-          <p class="affiliations"><span><sup>1</sup>School of Software Engineering, Huazhong University of Science and Technology</span><span><sup>2</sup>CWI</span><span><sup>3</sup>University of Trento</span></p>
-          <div class="hero-actions">
-            <a class="button primary" href="assets/paper/VisMem.pdf"><span class="paper-icon" aria-hidden="true"></span>Paper</a>
-            <a class="button secondary" href="#method">Method <span aria-hidden="true">↓</span></a>
-          </div>
+      <div class="hero-inner">
+        <h1 id="title">Vis<i>Mem</i><span class="sr-only">: Visual Memory Harness for Long Video Consistency</span></h1>
+        <p class="subtitle">Visual Memory Harness for Long Video Consistency</p>
+        <div class="authors">
+          <span><a href="https://openreview.net/profile?id=~Chengsong_Qu1">Chengsong Qu</a><sup>1</sup></span>
+          <span><a href="https://github.com/TetuDegit">Gezhi Zhu</a><sup>1</sup></span>
+          <span><a href="https://www.cwi.nl/en/people/xuemei-zhou/">Xuemei Zhou</a><sup>2</sup></span>
+          <span><a href="https://tenglon.github.io/">Teng Long</a><sup>3</sup></span>
+          <span><a href="https://taohu.me/">Vincent Tao Hu</a><sup>1</sup></span>
         </div>
-        <figure class="teaser" aria-labelledby="teaser-title">
-          <figcaption class="teaser-copy">
-            <span class="scene-location">Street café</span>
-            <h2 id="teaser-title">Will her blue cup <i>still be there?</i></h2>
-            <a id="watch-return" href="#comparisons">Watch the return <span aria-hidden="true">↗</span></a>
-          </figcaption>
-          <div class="teaser-screen">
-            <video id="teaser-video" src="assets/media/cafe-teaser.mp4?v=2" poster="assets/frames/cafe-teaser.webp" muted playsinline controls preload="metadata" width="1008" height="576" aria-label="The blue cup and pastry come into close-up before the customer leaves for cutlery and turns back."></video>
-            <div class="teaser-cut" aria-hidden="true">Back at the <i>table…</i></div>
-          </div>
-          <div class="teaser-footer">
-            <ol class="teaser-beats" aria-label="Scene sequence">
-              <li aria-current="step"><span>A</span>Table</li><li><span>B</span>Cutlery</li><li><span>A</span>Return</li>
-            </ol>
-            <div class="film-controls">
-              <label class="speed-label" hidden>Playback speed
-                <select class="speed" id="teaser-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
-              </label>
-              <button class="screen-control" id="teaser-play" aria-label="Play café teaser" hidden><span class="play-icon" aria-hidden="true"></span></button>
-            </div>
-          </div>
-        </figure>
+        <p class="affiliations"><span><sup>1</sup>School of Software Engineering, Huazhong University of Science and Technology</span><span><sup>2</sup>CWI</span><span><sup>3</sup>University of Trento</span></p>
+        <div class="hero-actions">
+          <a class="button primary" href="assets/paper/VisMem.pdf"><span class="paper-icon" aria-hidden="true"></span>Paper</a>
+          <a class="button secondary" href="#method"><span class="play-icon" aria-hidden="true"></span>Method</a>
+        </div>
       </div>
+      <figure class="teaser wrap" aria-labelledby="teaser-title">
+        <figcaption class="teaser-copy">
+          <span class="scene-location">Street café</span>
+          <h2 id="teaser-title">Will her blue cup<br><i>still be there?</i></h2>
+          <a id="watch-return" href="#comparisons">Watch the return <span aria-hidden="true">↗</span></a>
+          <ol class="teaser-beats" aria-label="Scene sequence">
+            <li aria-current="step"><span>A</span>Table</li><li><span>B</span>Cutlery</li><li><span>A</span>Return</li>
+          </ol>
+          <div class="film-controls">
+            <label class="speed-label" hidden>Playback speed
+              <select class="speed" id="teaser-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
+            </label>
+            <button class="screen-control" id="teaser-play" aria-label="Play café teaser" hidden><span class="play-icon" aria-hidden="true"></span></button>
+          </div>
+        </figcaption>
+        <div class="teaser-screen">
+          <video id="teaser-video" src="assets/media/cafe-teaser.mp4?v=2" poster="assets/frames/cafe-teaser.webp" muted playsinline controls preload="metadata" width="1008" height="576" aria-label="The blue cup and pastry come into close-up before the customer leaves for cutlery and turns back."></video>
+          <div class="teaser-cut" aria-hidden="true">Back at the <i>table…</i></div>
+        </div>
+      </figure>
     </section>
 
     <section class="method-section" id="method" aria-labelledby="method-title">
       <div class="wrap">
         <p class="kicker light">Method</p>
-        <div class="section-lead"><h2 id="method-title">Inside a <i>memory lookup.</i></h2><p>When the vendor returns, what belongs on the scale? <strong>TIMELINE.md</strong> tells VisMem when to look. The <strong>Frame Set</strong> supplies the earlier images.</p></div>
+        <div class="section-lead"><h2 id="method-title">Inside the <i>memory harness.</i></h2><p>VisMem keeps scene memory across planning windows. Its planner calls tools to select the images a frozen video generator sees.</p></div>
         <div class="studio" id="studio" aria-label="Recorded market memory lookup">
           <div class="studio-head"><span><span class="record-light" aria-hidden="true"></span> Market stall</span>
             <div class="film-controls">
@@ -88,7 +84,7 @@
             </div>
           </div>
           <div class="chapters" role="group" aria-label="Method chapters">
-            <button data-chapter="0" aria-pressed="true">Record<small>TIMELINE.md</small></button>
+            <button data-chapter="0" aria-pressed="true">Record<small>Scene memory</small></button>
             <button data-chapter="1" aria-pressed="false">Retrieve<small>Frame Set</small></button>
             <button data-chapter="2" aria-pressed="false">Crop<small>Visual reference</small></button>
             <button data-chapter="3" aria-pressed="false">Generate<small>MiniMax H3</small></button>
@@ -99,12 +95,19 @@
                 <video id="method-video" src="assets/media/market-trace.mp4?v=2" poster="assets/frames/market-start.webp" muted playsinline controls preload="none" width="896" height="512" aria-label="The vendor weighs the greens, collects a bag and brings it back to the scale. The memory lookup runs beside the footage."></video>
                 <span class="frame-clock" id="source-clock" aria-hidden="true">01.67 s</span>
               </div>
-              <div class="monitor-caption"><code id="method-op">TIMELINE.md</code><p id="method-line">VisMem records when the vendor puts the greens on the scale and links the entry to frames from that moment.</p></div>
+              <div class="monitor-caption">
+                <div class="call-line"><span id="method-actor">Observation</span><code id="method-op">Frame Set</code></div>
+                <p id="method-line">Sample the opening clip as the vendor weighs the greens.</p>
+              </div>
             </div>
-            <aside class="evidence" aria-label="Timeline entry, candidate frames and generator inputs">
-              <div class="timeline-note">
-                <div class="bench-heading"><h3>TIMELINE.md</h3><span id="note-time">0–2.92 s</span></div>
-                <p id="note-entry">The vendor places the greens in the scale pan.</p>
+            <aside class="evidence" aria-label="Persistent memory, candidate frames and generator inputs">
+              <div class="memory-files" role="group" aria-label="Persistent memory">
+                <div class="file-note" data-memory="timeline">
+                  <h3>TIMELINE.md</h3><p id="note-entry">Vendor lowers the greens.</p><span id="note-time">0–2.92 s</span>
+                </div>
+                <div class="file-note" data-memory="state">
+                  <h3>STATE.md</h3><p id="state-entry">Awaiting first observation.</p><span id="state-seen"></span>
+                </div>
               </div>
               <div class="archive-block">
                 <div class="bench-heading"><h3>Frame Set</h3><span class="lookup" id="lookup">Collecting frames</span></div>
