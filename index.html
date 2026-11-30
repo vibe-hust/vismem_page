@@ -15,7 +15,7 @@
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=4">
-  <script src="site.js?v=2" defer></script>
+  <script src="site.js?v=5" defer></script>
   <script src="demonstration.js?v=4" defer></script>
 </head>
 <body id="top">
@@ -165,7 +165,7 @@
             <select class="speed" id="pair-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
           </label>
         </div>
-        <div class="method-grid" data-count="4">
+        <div class="method-grid" data-count="5">
           <section class="comparison-card" data-method="vismem" data-asset="cafe-vismem" aria-labelledby="label-vismem">
             <h3 id="label-vismem"><span class="method-key" aria-hidden="true"></span>VisMem</h3>
             <video id="video-vismem" src="assets/media/cafe-vismem.mp4" poster="assets/frames/cafe-vismem-open.webp" muted playsinline preload="none" controls width="896" height="512" aria-label="Street café, VisMem"></video>
@@ -198,12 +198,12 @@
               <figure class="frame-pair"><figcaption><span>Return</span><time datetime="PT24S">24.00 s</time></figcaption><img src="assets/frames/cafe-motioncontext-return.webp" width="704" height="402" alt="Street café, MotionContext, return frame." loading="lazy" decoding="async"></figure>
             </div>
           </section>
-          <section class="comparison-card" data-method="last" hidden aria-labelledby="label-last">
+          <section class="comparison-card" data-method="last" data-asset="cafe-last-frame" aria-labelledby="label-last">
             <h3 id="label-last"><span class="method-key plain" aria-hidden="true"></span>Last-frame continuation</h3>
-            <video id="video-last" muted playsinline preload="none" controls width="896" height="512" aria-label="Last-frame continuation"></video>
+            <video id="video-last" src="assets/media/cafe-last-frame.mp4" poster="assets/frames/cafe-last-frame-open.webp" muted playsinline preload="none" controls width="896" height="512" aria-label="Street café, Last-frame continuation"></video>
             <div class="pair-column" role="group" aria-label="Before and return frames for Last-frame continuation">
-              <figure class="frame-pair"><figcaption><span>Before</span><time></time></figcaption><img width="704" height="402" alt="" loading="lazy" decoding="async"></figure>
-              <figure class="frame-pair"><figcaption><span>Return</span><time></time></figcaption><img width="704" height="402" alt="" loading="lazy" decoding="async"></figure>
+              <figure class="frame-pair"><figcaption><span>Before</span><time datetime="PT4.5S">4.50 s</time></figcaption><img src="assets/frames/cafe-last-frame-before.webp" width="704" height="402" alt="Street café, Last-frame continuation, before frame." loading="lazy" decoding="async"></figure>
+              <figure class="frame-pair"><figcaption><span>Return</span><time datetime="PT25S">25.00 s</time></figcaption><img src="assets/frames/cafe-last-frame-return.webp" width="704" height="402" alt="Street café, Last-frame continuation, return frame." loading="lazy" decoding="async"></figure>
             </div>
           </section>
         </div>

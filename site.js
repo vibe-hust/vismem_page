@@ -36,7 +36,8 @@ const cases = {
       vismem: clip('cafe-vismem', 108, 600),
       story: clip('cafe-storymem', 108, 504),
       compact: clip('cafe-compare', 108, 576),
-      motion: clip('cafe-motioncontext', 108, 576)
+      motion: clip('cafe-motioncontext', 108, 576),
+      last: clip('cafe-last-frame', 108, 600)
     }
   },
   bookshop: {
@@ -45,7 +46,8 @@ const cases = {
       vismem: clip('bookshop-vismem', 48, 576),
       story: clip('bookshop-storymem', 48, 576),
       compact: clip('bookshop-compare', 48, 576),
-      motion: clip('bookshop-motioncontext', 48, 576)
+      motion: clip('bookshop-motioncontext', 48, 576),
+      last: clip('bookshop-last-frame', 48, 600)
     }
   },
   market: {
@@ -54,7 +56,8 @@ const cases = {
       vismem: clip('market-vismem', 108, 576),
       story: clip('market-storymem', 108, 504),
       compact: clip('market-compare', 108, 576),
-      motion: clip('market-motioncontext', 108, 576)
+      motion: clip('market-motioncontext', 108, 576),
+      last: clip('market-last-frame', 108, 576)
     }
   },
   trays: {
