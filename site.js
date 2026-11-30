@@ -118,6 +118,26 @@ function playbackSpeed(select, videos) {
   return apply;
 }
 
+function enableFrameLenses(pair) {
+  const clear = () => pair.classList.remove('has-lens');
+  for (const button of all('.frame-zoom', pair)) {
+    function move(event) {
+      if (event.pointerType !== 'mouse') return;
+      const rect = button.getBoundingClientRect();
+      const percent = n => Math.max(0, Math.min(100, n * 100)) + '%';
+      pair.style.setProperty('--pointer-x', percent((event.clientX - rect.left) / rect.width));
+      pair.style.setProperty('--pointer-y', percent((event.clientY - rect.top) / rect.height));
+      pair.style.setProperty('--radius', Math.min(70, rect.height * .44) + 'px');
+      pair.classList.add('has-lens');
+    }
+    button.addEventListener('pointerenter', move);
+    button.addEventListener('pointermove', move);
+    button.addEventListener('pointerleave', clear);
+    button.addEventListener('pointercancel', clear);
+    button.addEventListener('click', clear);
+  }
+}
+
 function initComparison() {
   const grid = one('.method-grid');
   const tracks = all('.comparison-card', grid).map(card => ({
@@ -230,6 +250,7 @@ function initComparison() {
       const seconds = (i === 0 ? clip.before : clip.revisit) / 24;
       const image = one('img', figure), stamp = one('time', figure);
       image.src = framesDir + clip.asset + '-' + phase + '.webp';
+      image.parentElement.style.setProperty('--frame-image', 'url("' + image.src + '")');
       image.alt = cases[current].title + ', ' + track.name + ', ' + phase + ' frame.';
       stamp.dateTime = 'PT' + seconds.toFixed(3) + 'S';
       stamp.textContent = seconds.toFixed(2) + ' s';
@@ -243,6 +264,7 @@ function initComparison() {
     for (const track of tracks) {
       const clip = clips[track.method];
       const show = clip && (selected === 'all' || track === master || selected === track.method);
+      one('.pair-column', track.card).classList.remove('has-lens');
       track.card.hidden = !show;
       if (show) {
         loadTrack(track, clip);
@@ -294,7 +316,7 @@ function initComparison() {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'frame-zoom';
-      button.title = 'Enlarge frame';
+      button.style.setProperty('--frame-image', 'url("' + image.src + '")');
       button.setAttribute('aria-haspopup', 'dialog');
       image.replaceWith(button);
       button.append(image);
@@ -309,6 +331,7 @@ function initComparison() {
         viewer.showModal();
       });
     }
+    enableFrameLenses(one('.pair-column', track.card));
     track.video.controls = false;
     track.video.addEventListener('loadedmetadata', () => {
       if (track.pendingTime !== null) seekTrack(track, track.pendingTime);
