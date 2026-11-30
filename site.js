@@ -129,6 +129,9 @@ function initComparison() {
     asset: card.dataset.asset || null,
     pendingTime: null
   }));
+  const viewer = one('#frame-viewer');
+  const enlarged = one('img', viewer);
+  let resumeAfterViewing = false;
   const master = tracks.find(track => track.method === 'vismem');
   const play = one('#video-play'), slider = one('#video-scrub'), clock = one('#video-clock');
   const caseButtons = all('[data-case]'), groupButtons = all('[data-collection]');
@@ -190,7 +193,7 @@ function initComparison() {
   }
 
   async function start() {
-    if (playing) return;
+    if (playing || viewer.open) return;
     if (master.video.ended || master.video.currentTime >= duration) seekAll(0);
     playing = true;
     const attempt = ++version;
@@ -286,11 +289,37 @@ function initComparison() {
   }
 
   tracks.forEach(track => {
+    for (const figure of track.frames) {
+      const image = one('img', figure);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'frame-zoom';
+      button.title = 'Enlarge frame';
+      button.setAttribute('aria-haspopup', 'dialog');
+      image.replaceWith(button);
+      button.append(image);
+      button.addEventListener('click', () => {
+        const phase = one('figcaption span', figure).textContent;
+        const time = one('time', figure).textContent;
+        one('#frame-viewer-title').textContent = [cases[current].title, track.name, phase, time].join(' · ');
+        enlarged.src = image.src;
+        enlarged.alt = image.alt;
+        resumeAfterViewing = playing;
+        pause();
+        viewer.showModal();
+      });
+    }
     track.video.controls = false;
     track.video.addEventListener('loadedmetadata', () => {
       if (track.pendingTime !== null) seekTrack(track, track.pendingTime);
     });
     track.video.addEventListener('click', toggle);
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    if (resumeAfterViewing && inView) start();
   });
   master.video.addEventListener('ended', () => {
     userPaused = true;

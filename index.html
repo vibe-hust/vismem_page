@@ -14,8 +14,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="site.js?v=5" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="site.js?v=6" defer></script>
   <script src="demonstration.js?v=4" defer></script>
 </head>
 <body id="top">
@@ -208,6 +208,12 @@
           </section>
         </div>
       </div>
+      <dialog id="frame-viewer" aria-labelledby="frame-viewer-title">
+        <div class="frame-viewer-panel">
+          <header><strong id="frame-viewer-title"></strong><form method="dialog"><button type="submit" autofocus>Close</button></form></header>
+          <img alt="">
+        </div>
+      </dialog>
       <article class="long-case" aria-labelledby="long-title">
         <div><p class="kicker">MiniMax H3</p><h3 id="long-title">Two balls <i>in a box.</i></h3>
           <div class="long-jumps" role="group" aria-label="One-minute video controls"><button data-long-time="25">25 s · Before</button><button data-long-time="59">59 s · Return</button>
