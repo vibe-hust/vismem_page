@@ -15,11 +15,11 @@
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/playfair-display-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <script src="assets/vendor/motion-mini-14.14.0.js" defer></script>
-  <script src="agent-view.js?v=1" defer></script>
-  <script src="site.js?v=9" defer></script>
-  <script src="demonstration.js?v=5" defer></script>
+  <script src="agent-view.js?v=2" defer></script>
+  <script src="site.js?v=10" defer></script>
+  <script src="demonstration.js?v=6" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#overview">Skip to project</a>
@@ -79,7 +79,7 @@
       <div class="wrap">
         <div class="section-lead"><h2 id="method-title">Method</h2><p>VisMem keeps scene memory across planning windows. Its planner calls tools to select the images a frozen video generator sees.</p></div>
         <div class="studio" id="studio" aria-label="Recorded market memory lookup">
-          <div class="studio-head"><span><span class="record-light" aria-hidden="true"></span> Market stall</span>
+          <div class="studio-head"><span><span class="record-light" aria-hidden="true"></span><span class="studio-title">Market stall</span></span>
             <div class="film-controls">
               <div class="speed-label" hidden>
                 <span id="method-speed-label">Playback speed</span>
@@ -217,23 +217,7 @@
           </section>
         </div>
       </div>
-      <dialog id="agent-view" aria-labelledby="agent-scene">
-        <div class="agent-header">
-          <div><span class="agent-heading"><i class="agent-mark" aria-hidden="true"></i>VisMem agent view</span><h3 id="agent-scene"></h3></div>
-          <form method="dialog"><button class="agent-close" type="submit" aria-label="Close agent view" autofocus>×</button></form>
-        </div>
-        <div class="agent-body">
-          <div class="agent-player"><video id="agent-film" playsinline muted controls preload="none" aria-label="Case video"></video></div>
-          <div class="agent-evidence">
-            <div class="agent-rail" role="group" aria-label="Explore the return sequence">
-              <button type="button">Record</button><button type="button">Retrieve</button><button type="button">Crop</button><button type="button">Generate</button>
-            </div>
-            <div class="agent-step"><strong></strong><p></p></div>
-            <figure class="agent-archive"><div class="agent-image"><img alt=""><div class="agent-boxes" aria-hidden="true"></div></div><figcaption><span>Frame Set</span><time></time></figcaption></figure>
-            <div class="agent-inputs" hidden><div class="agent-thumbs"></div><p></p></div>
-          </div>
-        </div>
-      </dialog>
+      <dialog id="agent-view" aria-labelledby="agent-scene"></dialog>
       <dialog id="frame-viewer" aria-labelledby="frame-viewer-title">
         <div class="frame-viewer-panel">
           <header><strong id="frame-viewer-title"></strong><form method="dialog"><button type="submit" autofocus>Close</button></form></header>

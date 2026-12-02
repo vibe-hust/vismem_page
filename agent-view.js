@@ -40,32 +40,52 @@ const returnLookups = {
     outcome: 'The coach comes back into view wearing the band.'}
 };
 
+const archiveFrames = {
+  cafe: [91, 107, 123, 124], florist: [91, 107, 123, 124], market: [91, 107, 123, 124],
+  trays: [227, 237, 243, 248], clay: [221, 232, 242, 243],
+  robot: [107, 118, 124, 129], headband: [186, 196, 206, 211]
+};
+
+const timelineEntries = {
+  cafe: ['The customer sits at the café table.', 'The cup and pastry are on the table.'],
+  florist: ['The florist works at the counter.', 'The wrapped bouquet rests on the counter.'],
+  trays: ['The work bay comes into view.', 'The ball and cube have changed trays.'],
+  clay: ['The clay sits on a board.', 'The clay has been pressed flat.'],
+  robot: ['The camera looks into the parking bay.', 'The orange robot is visible in the bay.'],
+  headband: ['The coach comes into view.', 'The coach is wearing a light blue band.']
+};
+
 function initAgentView(card, takeSnapshot) {
-  const dialog = one('#agent-view'), film = one('#agent-film', dialog);
+  const dialog = one('#agent-view');
   const target = one('.agent-target', card), trigger = one('.agent-trigger', target);
-  const rail = all('.agent-rail button', dialog), step = one('.agent-step', dialog);
-  const archive = one('.agent-archive', dialog), inputs = one('.agent-inputs', dialog);
-  const thumbs = one('.agent-thumbs', inputs);
-  let timer, over = false, snapshot, steps, stage = -1, ready, requestedTime;
   const dwell = 850;
+  let quietTimer, openTimer, snapshot, dispose, lastX, lastY;
+
   trigger.style.setProperty('--agent-dwell', dwell + 'ms');
   trigger.hidden = false;
-
   function cancelHover() {
-    clearTimeout(timer);
+    clearTimeout(quietTimer);
+    clearTimeout(openTimer);
     target.classList.remove('counting');
   }
-  function enter(event) {
-    if (event.pointerType !== 'mouse' || over || document.hidden || dialog.open) return;
-    over = true;
-    target.classList.add('counting');
-    timer = setTimeout(open, dwell);
+  function track(event) {
+    if (event.pointerType !== 'mouse' || event.buttons || document.hidden || dialog.open) return;
+    if (event.clientX === lastX && event.clientY === lastY) return;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    cancelHover();
+    // The badge is visible immediately. Only a resting pointer starts the fill.
+    quietTimer = setTimeout(() => {
+      target.classList.add('counting');
+      openTimer = setTimeout(open, dwell);
+    }, 150);
   }
-  target.addEventListener('pointerenter', enter);
-  target.addEventListener('pointerleave', () => { over = false; cancelHover(); });
+  target.addEventListener('pointermove', track);
+  target.addEventListener('pointerleave', () => { lastX = lastY = undefined; cancelHover(); });
   target.addEventListener('pointercancel', cancelHover);
   target.addEventListener('pointerdown', cancelHover);
-  window.addEventListener('scroll', cancelHover, {passive: true});
+  window.addEventListener('scroll', cancelHover, {capture: true, passive: true});
+  window.addEventListener('blur', cancelHover);
   document.addEventListener('visibilitychange', cancelHover);
   trigger.addEventListener('click', open);
 
@@ -73,90 +93,12 @@ function initAgentView(card, takeSnapshot) {
     cancelHover();
     if (document.hidden || document.querySelector('dialog[open]')) return;
     snapshot = takeSnapshot();
-    const {key, scene, speed} = snapshot;
-    const data = returnLookups[key], cropped = data.boxes.length > 0;
-    const generator = scene.group === 'minimax' ? 'MiniMax H3' : 'Pika H3 Flex';
-    const boundary = (scene.group === 'minimax' ? 481 : 362) / 24;
-    // The recorded references are shown in viewing order around the return cut.
-    // Stage positions are positions in the film, not planner wall-clock times.
-    steps = [
-      {at: 0, preview: scene.clips.vismem.before/24, op: 'STATE.md', text: data.state},
-      {at: boundary - 4, op: 'Frame Set', text: data.retrieve},
-      {at: boundary - 2, op: cropped ? 'crop_frame' : 'Full-frame reference', text: data.bind},
-      {at: boundary, preview: scene.clips.vismem.revisit / 24, op: generator, text: data.outcome}
-    ];
-    rail[2].textContent = cropped ? 'Crop' : 'Select';
-    one('#agent-scene').textContent = scene.title;
-    const asset = suffix => 'assets/lookup/' + key + '-' + suffix + '.webp';
-    one('img', archive).alt = data.state;
-    const boxes = one('.agent-boxes', archive);
-    boxes.replaceChildren();
-    for (const [left, top, right, bottom] of data.boxes) {
-      const box = document.createElement('i');
-      Object.assign(box.style, {left: left+'%', top: top+'%', width: (right-left)+'%', height: (bottom-top)+'%'});
-      boxes.append(box);
-    }
-    thumbs.replaceChildren();
-    function addImage(src, label) {
-      const figure = document.createElement('figure'), image = new Image(), caption = document.createElement('figcaption');
-      image.src = src; image.alt = label; caption.textContent = label; figure.append(image, caption); thumbs.append(figure);
-    }
-    addImage(asset('endpoint'), 'Latest frame');
-    data.labels.forEach((label, i) => addImage(asset(cropped ? 'ref'+(i+1) : 'archive'), label));
-    one('p', inputs).textContent = 'Inputs to ' + generator;
-    stage = -1;
-    film.poster = one('video', target).poster;
-    film.defaultPlaybackRate = speed;
-    film.preload = 'auto';
-    film.src = one('video', target).currentSrc || one('video', target).src;
-    // Begin just before retrieval so even a hover at the end shows the whole lookup.
-    requestedTime = boundary - 7;
-    ready = () => {
-      film.currentTime = requestedTime;
-      film.playbackRate = speed;
-      if (!motionPreference.matches) film.play().catch(() => {});
-    };
-    film.addEventListener('loadedmetadata', ready, {once:true});
-    dialog.showModal();
-    render(requestedTime);
+    dispose = openCaseStudio(dialog, snapshot);
   }
-
-  function render(time) {
-    if (!dialog.open) return;
-    const k = steps.findLastIndex(s => time >= s.at);
-    if (k === stage || k < 0) return;
-    stage = k;
-    dialog.dataset.stage = k;
-    pressed(rail, rail[k]);
-    one('strong', step).textContent = steps[k].op;
-    one('p', step).textContent = steps[k].text;
-    archive.hidden = k === 3;
-    inputs.hidden = k !== 3;
-    if (k < 3) {
-      const {key, scene} = snapshot;
-      const frame = k === 0 ? scene.clips.vismem.before : returnLookups[key].frame;
-      const image = one('img', archive);
-      image.src = k === 0 ? framesDir + scene.clips.vismem.asset + '-before.webp' : 'assets/lookup/' + key + '-archive.webp';
-      one('time', archive).textContent = Number((frame/24).toFixed(3)) + ' s';
-    }
-    one('figcaption span', archive).textContent = ['Recorded frame', 'Retrieved frame', returnLookups[snapshot.key].boxes.length ? 'Crop on retrieved frame' : 'Selected full frame'][Math.min(k,2)];
-    revealUpdate(step);
-    revealUpdate(k === 3 ? thumbs : archive);
-  }
-  rail.forEach((button, i) => button.addEventListener('click', () => {
-    requestedTime = steps[i].preview ?? steps[i].at + .03;
-    if (film.readyState >= 1) film.currentTime = requestedTime;
-    render(requestedTime);
-  }));
-  for (const event of ['timeupdate','seeked']) film.addEventListener(event, () => render(film.currentTime));
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
-    over = target.matches(':hover');
     cancelHover();
-    film.removeEventListener('loadedmetadata', ready);
-    film.pause();
-    film.preload = 'none';
-    film.removeAttribute('src'); film.load();
+    dispose();
     snapshot.resume();
   });
   return {get open() { return dialog.open; }, cancelHover};

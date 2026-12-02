@@ -106,12 +106,13 @@ function revealUpdate(element) {
     {duration: .22, ease: [.2, .8, .2, 1]});
 }
 
-function playbackSpeed(group, videos) {
+function playbackSpeed(group, videos, initialSpeed = 1) {
   const marker = document.createElement('span');
   marker.className = 'speed-marker';
   marker.setAttribute('aria-hidden', 'true');
   group.append(marker);
-  let speed = 1;
+  let speed = initialSpeed;
+  group.style.setProperty('--speed-index', speed - 1);
   function apply() {
     videos.forEach(video => {
       video.defaultPlaybackRate = speed;
