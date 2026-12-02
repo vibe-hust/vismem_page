@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f2">
+  <meta name="theme-color" content="#ffffff">
   <title>VisMem · Visual Memory Harness for Long Video Consistency</title>
   <meta name="description" content="VisMem helps a frozen video generator remember what changed while an object was out of view. Explore a recorded retrieval trace, compare real videos, and inspect results on 48 matched scripts.">
   <meta property="og:title" content="VisMem · Visual Memory Harness for Long Video Consistency">
@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://vibe-hust.github.io/vismem_page/assets/frames/cafe-teaser.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="preload" href="assets/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="site.js?v=7" defer></script>
   <script src="demonstration.js?v=4" defer></script>
 </head>
@@ -33,7 +33,7 @@
   <main>
     <section class="hero" id="overview" aria-labelledby="title">
       <div class="hero-inner">
-        <h1 id="title">Vis<i>Mem</i><span class="sr-only">: Visual Memory Harness for Long Video Consistency</span></h1>
+        <h1 id="title">VisMem<span class="sr-only">: Visual Memory Harness for Long Video Consistency</span></h1>
         <p class="subtitle">Visual Memory Harness for Long Video Consistency</p>
         <div class="authors">
           <span><a href="https://openreview.net/profile?id=~Chengsong_Qu1">Chengsong Qu</a><sup>1</sup></span>
@@ -45,13 +45,13 @@
         <p class="affiliations"><span><sup>1</sup>School of Software Engineering, Huazhong University of Science and Technology</span><span><sup>2</sup>CWI</span><span><sup>3</sup>University of Trento</span></p>
         <div class="hero-actions">
           <a class="button primary" href="assets/paper/VisMem.pdf"><span class="paper-icon" aria-hidden="true"></span>Paper</a>
-          <a class="button secondary" href="#method"><span class="play-icon" aria-hidden="true"></span>Method</a>
+          <a class="button secondary" href="https://github.com/vibe-hust/vismem_code"><span aria-hidden="true">&lt;/&gt;</span>Code</a>
         </div>
       </div>
       <figure class="teaser wrap" aria-labelledby="teaser-title">
         <figcaption class="teaser-copy">
-          <span class="scene-location">Street café</span>
-          <h2 id="teaser-title">Will her blue cup<br><i>still be there?</i></h2>
+          <h2 id="teaser-title">Street café</h2>
+          <p class="teaser-question">Will her blue cup still be there when she returns?</p>
           <a id="watch-return" href="#comparisons">Watch the return <span aria-hidden="true">↗</span></a>
           <ol class="teaser-beats" aria-label="Scene sequence">
             <li aria-current="step"><span>A</span>Table</li><li><span>B</span>Cutlery</li><li><span>A</span>Return</li>
@@ -66,15 +66,14 @@
         </figcaption>
         <div class="teaser-screen">
           <video id="teaser-video" src="assets/media/cafe-teaser.mp4?v=2" poster="assets/frames/cafe-teaser.webp" muted playsinline controls preload="metadata" width="1008" height="576" aria-label="The blue cup and pastry come into close-up before the customer leaves for cutlery and turns back."></video>
-          <div class="teaser-cut" aria-hidden="true">Back at the <i>table…</i></div>
+          <div class="teaser-cut" aria-hidden="true">Back at the table…</div>
         </div>
       </figure>
     </section>
 
     <section class="method-section" id="method" aria-labelledby="method-title">
       <div class="wrap">
-        <p class="kicker light">Method</p>
-        <div class="section-lead"><h2 id="method-title">Inside the <i>memory harness.</i></h2><p>VisMem keeps scene memory across planning windows. Its planner calls tools to select the images a frozen video generator sees.</p></div>
+        <div class="section-lead"><h2 id="method-title">Method</h2><p>VisMem keeps scene memory across planning windows. Its planner calls tools to select the images a frozen video generator sees.</p></div>
         <div class="studio" id="studio" aria-label="Recorded market memory lookup">
           <div class="studio-head"><span><span class="record-light" aria-hidden="true"></span> Market stall</span>
             <div class="film-controls">
@@ -141,8 +140,7 @@
     </section>
 
     <section class="comparisons wrap section" id="comparisons" aria-labelledby="compare-title">
-      <p class="kicker">Video comparisons</p>
-      <div class="section-lead gallery-lead"><h2 id="compare-title">Watch what <i>comes back.</i></h2>
+      <div class="section-lead gallery-lead"><h2 id="compare-title">Video Comparisons</h2>
         <div class="collection-tabs" role="group" aria-label="Select a video generator">
           <button data-collection="minimax" aria-pressed="true">MiniMax H3 <span>30 s</span></button><button data-collection="pika" aria-pressed="false">Pika H3 Flex <span>20 s</span></button>
         </div>
@@ -215,7 +213,7 @@
         </div>
       </dialog>
       <article class="long-case" aria-labelledby="long-title">
-        <div><p class="kicker">MiniMax H3</p><h3 id="long-title">Two balls <i>in a box.</i></h3>
+        <div><p class="kicker">MiniMax H3</p><h3 id="long-title">Two Balls in a Box</h3>
           <div class="long-jumps" role="group" aria-label="One-minute video controls"><button data-long-time="25">25 s · Before</button><button data-long-time="59">59 s · Return</button>
           </div>
           <label class="speed-label" hidden>Playback speed
@@ -231,8 +229,7 @@
 
     <section class="results-section" id="results" aria-labelledby="results-title">
       <div class="wrap">
-        <p class="kicker">Quantitative results</p>
-        <div class="section-lead"><h2 id="results-title">Consistency <i>on revisit.</i></h2><p>48 matched scripts · 20 seconds each · Pika H3 Flex</p></div>
+        <div class="section-lead"><h2 id="results-title">Quantitative Results</h2><p>48 matched scripts · 20 seconds each · Pika H3 Flex</p></div>
         <div class="result-switch" role="group" aria-label="Select a comparison table"><button data-table="baselines" aria-pressed="true">Baselines</button><button data-table="ablations" aria-pressed="false">Ablations</button><button data-table="planners" aria-pressed="false">Planning models</button></div>
         <div class="table-wrap" tabindex="0" aria-label="Scrollable results table"><table id="scores"><caption class="sr-only" id="table-label">Baseline comparison on 48 prompt sets</caption>
           <colgroup><col class="name-col"><col><col><col><col></colgroup>
@@ -249,7 +246,7 @@
     </section>
 
     <section class="citation wrap section" id="citation" aria-labelledby="cite-title">
-      <div><p class="kicker">Citation</p><h2 id="cite-title">Cite <i>VisMem.</i></h2></div>
+      <h2 id="cite-title">Citation</h2>
       <div class="bib"><div class="bib-head"><span>BibTeX</span><button id="copy-cite" type="button">Copy <span aria-hidden="true">⧉</span></button></div>
         <pre id="citation-text">@misc{qu2026vismem,
   title  = {VisMem: Visual Memory Harness for Long Video Consistency},
@@ -261,7 +258,7 @@
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap"><a class="wordmark" href="#top">Vis<i>Mem</i></a><span>HUST <b>·</b> CWI <b>·</b> University of Trento</span><a class="back" href="#top">Back to top ↑</a></div></footer>
+  <footer class="footer"><div class="wrap"><a class="wordmark" href="#top">VisMem</a><span>HUST <b>·</b> CWI <b>·</b> University of Trento</span><a class="back" href="#top">Back to top ↑</a></div></footer>
   <div class="sr-only" id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
