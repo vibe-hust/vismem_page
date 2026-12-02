@@ -59,29 +59,23 @@ function initAgentView(card, takeSnapshot) {
   const dialog = one('#agent-view');
   const target = one('.agent-target', card), trigger = one('.agent-trigger', target);
   const dwell = 850;
-  let quietTimer, openTimer, snapshot, dispose, lastX, lastY;
+  let openTimer = null, snapshot, dispose;
 
   trigger.style.setProperty('--agent-dwell', dwell + 'ms');
   trigger.hidden = false;
   function cancelHover() {
-    clearTimeout(quietTimer);
     clearTimeout(openTimer);
+    openTimer = null;
     target.classList.remove('counting');
   }
-  function track(event) {
-    if (event.pointerType !== 'mouse' || event.buttons || document.hidden || dialog.open) return;
-    if (event.clientX === lastX && event.clientY === lastY) return;
-    lastX = event.clientX;
-    lastY = event.clientY;
-    cancelHover();
-    // The badge is visible immediately. Only a resting pointer starts the fill.
-    quietTimer = setTimeout(() => {
-      target.classList.add('counting');
-      openTimer = setTimeout(open, dwell);
-    }, 150);
+  function startHover(event) {
+    if (event.pointerType !== 'mouse' || event.buttons || openTimer !== null || document.hidden || dialog.open) return;
+    target.classList.add('counting');
+    openTimer = setTimeout(open, dwell);
   }
-  target.addEventListener('pointermove', track);
-  target.addEventListener('pointerleave', () => { lastX = lastY = undefined; cancelHover(); });
+  // Start on the first mouse movement in the video. Closing the dialog can restore hover without a mouse move.
+  target.addEventListener('pointermove', startHover);
+  target.addEventListener('pointerleave', cancelHover);
   target.addEventListener('pointercancel', cancelHover);
   target.addEventListener('pointerdown', cancelHover);
   window.addEventListener('scroll', cancelHover, {capture: true, passive: true});
