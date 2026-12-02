@@ -298,8 +298,8 @@ tr.ours th{box-shadow:inset 4px 0 var(--accent)}
   animation: revisit-ring var(--revisit-cue-duration) ease-in-out;
 }
 @keyframes revisit-ring {
-  0%, 33.333%, 66.667% { box-shadow: 0 0 0 1px var(--accent); }
-  16.667%, 50%, 83.333% { box-shadow: 0 0 0 3px #fa0854; }
+  0%, 33.333%, 66.667% { box-shadow: 0 0 0 0 rgb(180 18 63 / 0); }
+  16.667%, 50%, 83.333% { box-shadow: 0 0 0 4.5px #fa0854; }
   100% { box-shadow: var(--revisit-outline); }
 }
 .input-frame figcaption { color: var(--muted); margin-top: 6px; font-size: .75rem; }

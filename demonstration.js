@@ -240,7 +240,9 @@ let openCaseStudio;
 
     playbackSpeed(parts['method-speed'], [video], speed);
     let geometry, lastTime = 0, currentChapter = -1, currentEvent = -1, settledEntry;
-    const revisitCueMs = 2250;
+    const selectionPulseSeconds = Math.min(inspectAt - hitAt, 2.35);
+    // Follow the retrieval beat at 1×; give very short lookups time to register.
+    const revisitCueMs = Math.max(1200, selectionPulseSeconds * 1000);
     studio.style.setProperty('--revisit-cue-duration', revisitCueMs + 'ms');
     const minimumRevisitMs = revisitCueMs + 1000;
     let replayAfter = 0, replayTimer;
@@ -342,7 +344,7 @@ let openCaseStudio;
       clock.style.opacity = trace.dissolveAt ? 1 - ease(progress(time, trace.dissolveAt, endAt)) : 1;
       const scan = progress(time, searchAt, hitAt);
       const hit = time < searchAt ? -1 : time < hitAt ? hits.length - 1 - Math.min(hits.length - 1, Math.floor(scan * hits.length)) : selected;
-      const lock = progress(time, hitAt, Math.min(inspectAt, hitAt + 2.35));
+      const lock = progress(time, hitAt, hitAt + selectionPulseSeconds);
       const pulse = motionPreference.matches ? 0 : Math.sin(3 * Math.PI * lock) ** 2;
       hits[selected].style.setProperty('--ring-size', (pulse * 4.5).toFixed(2) + 'px');
       hits[selected].style.setProperty('--ring-alpha', (pulse * .82).toFixed(3));
