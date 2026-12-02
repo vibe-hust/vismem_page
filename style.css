@@ -269,15 +269,14 @@ tr.ours th{box-shadow:inset 4px 0 var(--accent)}
 }
 .lookup { color: var(--muted); font: .64rem/1.2 var(--sans); }
 .archive-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; position: relative; }
-.archive-strip figure, .input-frame { min-width: 0; padding: 2px; border: 1px solid transparent; border-radius: 5px; }
+.archive-strip figure { min-width: 0; padding: 2px; border: 1px solid transparent; border-radius: 5px; }
 .archive-strip img { width: 100%; height: auto; aspect-ratio: 7/4; object-fit: cover; border-radius: 2px; filter: grayscale(.85) brightness(.48); transition: filter .2s; }
 .archive-strip figcaption { font: .65rem/1.2 var(--sans); color: var(--muted); margin: 6px 0 1px; white-space: nowrap; }
 .archive-strip .stored img { filter: none; }
 .archive-strip .selected,
-.at-revisit .input-frame:has(> .reference-slot.filled) { border-color: var(--accent); background: #b4123f0c; }
+.at-revisit .reference-slot.filled { border-color: var(--accent); background: #b4123f0c; }
 .archive-strip .selected[data-hit="2"] { box-shadow: 0 0 0 var(--ring-size, 0) rgb(180 18 63 / var(--ring-alpha, 0)); }
-.archive-strip .selected figcaption,
-.at-revisit .input-frame:has(> .reference-slot.filled) figcaption { color: var(--accent-dark); }
+.archive-strip .selected figcaption { color: var(--accent-dark); }
 .archive-strip::after { content: ''; position: absolute; bottom: -6px; height: 2px; width: 100%; background: var(--accent); transform-origin: right; transform: scaleX(var(--scan, 0)); opacity: 0; }
 .studio[data-chapter="1"] .archive-strip::after { opacity: 1; }
 .inputs-block { padding-top: 10px; border-top: 1px solid var(--line); }
@@ -293,8 +292,7 @@ tr.ours th{box-shadow:inset 4px 0 var(--accent)}
 .slot.filled { border-style: solid; border-color: #8b8b8b; }
 .slot.filled img { opacity: 1; }
 .reference-slot.filled { border-color: var(--accent); }
-.at-revisit .reference-slot.filled { border: 0; border-radius: 2px; }
-.at-revisit .input-frame:has(> .reference-slot.filled) {
+.at-revisit .reference-slot.filled {
   animation: revisit-ring var(--revisit-cue-duration) ease-in-out;
 }
 @keyframes revisit-ring {
