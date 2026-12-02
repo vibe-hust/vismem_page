@@ -269,13 +269,15 @@ tr.ours th{box-shadow:inset 4px 0 var(--accent)}
 }
 .lookup { color: var(--muted); font: .64rem/1.2 var(--sans); }
 .archive-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; position: relative; }
-.archive-strip figure { min-width: 0; padding: 2px; border: 1px solid transparent; border-radius: 5px; }
+.archive-strip figure, .input-frame { min-width: 0; padding: 2px; border: 1px solid transparent; border-radius: 5px; }
 .archive-strip img { width: 100%; height: auto; aspect-ratio: 7/4; object-fit: cover; border-radius: 2px; filter: grayscale(.85) brightness(.48); transition: filter .2s; }
 .archive-strip figcaption { font: .65rem/1.2 var(--sans); color: var(--muted); margin: 6px 0 1px; white-space: nowrap; }
 .archive-strip .stored img { filter: none; }
-.archive-strip .selected { border-color: var(--accent); background: #b4123f0c; }
+.archive-strip .selected,
+.at-revisit .input-frame:has(> .reference-slot.filled) { border-color: var(--accent); background: #b4123f0c; }
 .archive-strip .selected[data-hit="2"] { box-shadow: 0 0 0 var(--ring-size, 0) rgb(180 18 63 / var(--ring-alpha, 0)); }
-.archive-strip .selected figcaption { color: var(--accent-dark); }
+.archive-strip .selected figcaption,
+.at-revisit .input-frame:has(> .reference-slot.filled) figcaption { color: var(--accent-dark); }
 .archive-strip::after { content: ''; position: absolute; bottom: -6px; height: 2px; width: 100%; background: var(--accent); transform-origin: right; transform: scaleX(var(--scan, 0)); opacity: 0; }
 .studio[data-chapter="1"] .archive-strip::after { opacity: 1; }
 .inputs-block { padding-top: 10px; border-top: 1px solid var(--line); }
@@ -291,22 +293,13 @@ tr.ours th{box-shadow:inset 4px 0 var(--accent)}
 .slot.filled { border-style: solid; border-color: #8b8b8b; }
 .slot.filled img { opacity: 1; }
 .reference-slot.filled { border-color: var(--accent); }
-.studio.at-revisit .reference-slot.filled {
-  --revisit-yellow: #ffea32;
-  --revisit-edge: #716218;
-  --revisit-outline: 0 0 0 3px var(--revisit-yellow), 0 0 0 4px var(--revisit-edge);
-  border-color: var(--revisit-edge);
-  box-shadow: var(--revisit-outline);
+.at-revisit .reference-slot.filled { border: 0; border-radius: 2px; }
+.at-revisit .input-frame:has(> .reference-slot.filled) {
   animation: revisit-ring var(--revisit-cue-duration) ease-in-out;
 }
 @keyframes revisit-ring {
-  0%, 33.333%, 66.667% {
-    box-shadow: 0 0 0 1px var(--revisit-yellow), 0 0 0 2px var(--revisit-edge);
-  }
-  16.667%, 50%, 83.333% {
-    box-shadow: 0 0 0 5px #fff44d, 0 0 0 6px var(--revisit-edge), 0 0 0 8px rgb(255 221 0 / 32%);
-  }
-  100% { box-shadow: var(--revisit-outline); }
+  0%, 33.333%, 66.667% { border-color: transparent; }
+  16.667%, 50%, 83.333%, 100% { border-color: var(--accent); }
 }
 .input-frame figcaption { color: var(--muted); margin-top: 6px; font-size: .75rem; }
 .flying-crop { position: absolute; top: 0; left: 0; transform-origin: top left; z-index: 3; pointer-events: none; border: 2px solid var(--accent); border-radius: 3px; box-shadow: 0 8px 26px #090b10bc; object-fit: fill; }
