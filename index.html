@@ -15,9 +15,10 @@
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/playfair-display-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script src="assets/vendor/motion-mini-14.14.0.js" defer></script>
-  <script src="site.js?v=8" defer></script>
+  <script src="agent-view.js?v=1" defer></script>
+  <script src="site.js?v=9" defer></script>
   <script src="demonstration.js?v=5" defer></script>
 </head>
 <body id="top">
@@ -151,7 +152,7 @@
       </div>
       <div class="comparison-options">
         <div class="case-tabs" role="group" aria-label="Select a scene">
-          <button data-case="cafe" aria-pressed="true">Street café</button><button data-case="bookshop" aria-pressed="false">Bookshop</button><button data-case="market" aria-pressed="false">Market stall</button>
+          <button data-case="cafe" aria-pressed="true">Street café</button><button data-case="florist" aria-pressed="false">Flower shop</button><button data-case="market" aria-pressed="false">Market stall</button>
           <button data-case="trays" aria-pressed="false" hidden>Tray swap</button><button data-case="clay" aria-pressed="false" hidden>Clay disk</button><button data-case="robot" aria-pressed="false" hidden>Parking robot</button><button data-case="headband" aria-pressed="false" hidden>Teal headband</button>
         </div>
         <label class="method-focus" hidden>Compare with
@@ -171,7 +172,12 @@
         <div class="method-grid" data-count="5">
           <section class="comparison-card" data-method="vismem" data-asset="cafe-vismem" aria-labelledby="label-vismem">
             <h3 id="label-vismem"><span class="method-key" aria-hidden="true"></span>VisMem</h3>
-            <video id="video-vismem" src="assets/media/cafe-vismem.mp4" poster="assets/frames/cafe-vismem-open.webp" muted playsinline preload="none" controls width="896" height="512" aria-label="Street café, VisMem"></video>
+            <div class="agent-target">
+              <video id="video-vismem" src="assets/media/cafe-vismem.mp4" poster="assets/frames/cafe-vismem-open.webp" muted playsinline preload="none" controls width="896" height="512" aria-label="Street café, VisMem"></video>
+              <button class="agent-trigger" type="button" aria-haspopup="dialog" aria-controls="agent-view" hidden>
+                <span class="agent-mark" aria-hidden="true"></span>Agent view
+              </button>
+            </div>
             <div class="pair-column" role="group" aria-label="Before and return frames for VisMem">
               <figure class="frame-pair"><figcaption><span>Before</span><time datetime="PT4.5S">4.50 s</time></figcaption><img src="assets/frames/cafe-vismem-before.webp" width="704" height="402" alt="Street café, VisMem, before frame." loading="lazy" decoding="async"></figure>
               <figure class="frame-pair"><figcaption><span>Return</span><time datetime="PT25S">25.00 s</time></figcaption><img src="assets/frames/cafe-vismem-return.webp" width="704" height="402" alt="Street café, VisMem, return frame." loading="lazy" decoding="async"></figure>
@@ -211,6 +217,23 @@
           </section>
         </div>
       </div>
+      <dialog id="agent-view" aria-labelledby="agent-scene">
+        <div class="agent-header">
+          <div><span class="agent-heading"><i class="agent-mark" aria-hidden="true"></i>VisMem agent view</span><h3 id="agent-scene"></h3></div>
+          <form method="dialog"><button class="agent-close" type="submit" aria-label="Close agent view" autofocus>×</button></form>
+        </div>
+        <div class="agent-body">
+          <div class="agent-player"><video id="agent-film" playsinline muted controls preload="none" aria-label="Case video"></video></div>
+          <div class="agent-evidence">
+            <div class="agent-rail" role="group" aria-label="Explore the return sequence">
+              <button type="button">Record</button><button type="button">Retrieve</button><button type="button">Crop</button><button type="button">Generate</button>
+            </div>
+            <div class="agent-step"><strong></strong><p></p></div>
+            <figure class="agent-archive"><div class="agent-image"><img alt=""><div class="agent-boxes" aria-hidden="true"></div></div><figcaption><span>Frame Set</span><time></time></figcaption></figure>
+            <div class="agent-inputs" hidden><div class="agent-thumbs"></div><p></p></div>
+          </div>
+        </div>
+      </dialog>
       <dialog id="frame-viewer" aria-labelledby="frame-viewer-title">
         <div class="frame-viewer-panel">
           <header><strong id="frame-viewer-title"></strong><form method="dialog"><button type="submit" autofocus>Close</button></form></header>

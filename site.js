@@ -40,14 +40,12 @@ const cases = {
       last: clip('cafe-last-frame', 108, 600)
     }
   },
-  bookshop: {
-    title: 'Bookshop', group: 'minimax',
+  florist: {
+    title: 'Flower shop', group: 'minimax',
     clips: {
-      vismem: clip('bookshop-vismem', 48, 576),
-      story: clip('bookshop-storymem', 48, 576),
-      compact: clip('bookshop-compare', 48, 576),
-      motion: clip('bookshop-motioncontext', 48, 576),
-      last: clip('bookshop-last-frame', 48, 600)
+      vismem: clip('florist-vismem', 108, 576),
+      compact: clip('florist-compare', 108, 576),
+      motion: clip('florist-motioncontext', 108, 576)
     }
   },
   market: {
@@ -186,6 +184,14 @@ function initComparison() {
   let current = 'cafe', duration = 30, visible = [];
   let inView = false, userPaused = false, playing = false, version = 0, animation;
 
+  const agent = initAgentView(master.card, () => {
+    const resume = playing;
+    const snapshot = {key: current, scene: cases[current],
+      speed: master.video.playbackRate, resume: () => { if (resume && inView && !document.hidden) start(); }};
+    pause();
+    return snapshot;
+  });
+
   function reportTime(time) {
     const seconds = Math.min(duration, Math.max(0, time));
     clock.textContent = seconds.toFixed(1).padStart(4, '0') + ' / ' + duration + ' s';
@@ -238,7 +244,7 @@ function initComparison() {
   }
 
   async function start() {
-    if (playing || viewer.open) return;
+    if (playing || viewer.open || agent.open) return;
     if (master.video.ended || master.video.currentTime >= duration) seekAll(0);
     playing = true;
     const attempt = ++version;
@@ -319,6 +325,7 @@ function initComparison() {
 
   function selectCase(key) {
     if (key === current) return;
+    agent.cancelHover();
     pause();
     current = key;
     const data = cases[key];
@@ -403,6 +410,7 @@ function initComparison() {
   one('.method-focus').hidden = false;
   watchPlaybackArea(grid, visibleOnScreen => {
     inView = visibleOnScreen;
+    if (!inView) agent.cancelHover();
     if (!inView || motionPreference.matches) pause();
     else if (!userPaused) start();
   });
