@@ -147,7 +147,7 @@ let openCaseStudio;
     return {recordedAt, retrieveAt, searchAt, hitAt, inspectAt, cropAt, bindAt, boundAt,
       generateAt, revisitAt, endAt, entries, state: data.state, found: 'Selected reference',
       ranges: ['', timeLabel(recordedAt)], clock: time => time,
-      previews: [recordedAt, hitAt, (cropAt + bindAt) / 2, revisitAt],
+      previews: [recordedAt, hitAt, (cropAt + bindAt) / 2, revisitAt + .5 / 24],
       events: [
         {at: 0, actor: 'Observation', operation: 'Frame Set', target: 'frames', caption: entries[0]},
         {at: recordedAt, actor: 'Scene memory', operation: 'STATE.md', target: 'memory', caption: data.state},
@@ -240,6 +240,10 @@ let openCaseStudio;
 
     playbackSpeed(parts['method-speed'], [video], speed);
     let geometry, lastTime = 0, currentChapter = -1, currentEvent = -1, settledEntry;
+    const revisitCueMs = 2250;
+    studio.style.setProperty('--revisit-cue-duration', revisitCueMs + 'ms');
+    const minimumRevisitMs = revisitCueMs + 1000;
+    let replayAfter = 0, replayTimer;
     const progress = (time, from, to) => clamp((time - from) / (to - from));
 
     function fitInside(rect, ratio) {
@@ -278,9 +282,8 @@ let openCaseStudio;
       const expand = ease(progress(time, inspectAt, Math.min(cropAt, inspectAt + 1.25)));
       const carry = ease(progress(time, bindAt, boundAt));
       const fadeEnd = Math.min(boundAt, bindAt + .8), fade = ease(progress(time, bindAt, fadeEnd));
-      const closing = trace.dissolveAt ? ease(progress(time, trace.dissolveAt, endAt)) : 0;
       const reduced = motionPreference.matches;
-      pair.style.opacity = (1 - expand + fade) * (1 - closing);
+      pair.style.opacity = 1 - expand + fade;
       parts['desk-title'].textContent = time >= inspectAt && time < bindAt ? 'Archived frame · ' + timeLabel(data.frame / 24) : 'Generator inputs';
       endpoint.classList.toggle('filled', time >= searchAt);
       inspector.hidden = !geometry || time < inspectAt || time >= fadeEnd;
@@ -321,6 +324,9 @@ let openCaseStudio;
         parts['method-op'].classList.toggle('tool-name', event.actor === 'Tool call');
         parts['method-line'].textContent = event.caption;
         studio.dataset.target = event.target;
+        const revisiting = event.at === revisitAt;
+        studio.classList.toggle('at-revisit', revisiting);
+        if (revisiting) replayAfter = performance.now() + minimumRevisitMs;
         parts.lookup.textContent = time >= searchAt ? trace.found : time >= recordedAt ? 'Stored frames' : 'Collecting frames';
       }
       const source = trace.clock(time), settled = time >= recordedAt;
@@ -348,7 +354,14 @@ let openCaseStudio;
       showInspection(time);
     }
 
-    const film = connectFilm(video, parts['method-play'], 'method animation', draw, true, inDialog ? null : studio);
+    // Leave time to see the steady outline even when the revisit is the last frame.
+    const film = connectFilm(video, parts['method-play'], 'method animation', draw, !inDialog, inDialog ? null : studio);
+    if (inDialog) video.addEventListener('ended', () => {
+      clearTimeout(replayTimer);
+      replayTimer = setTimeout(() => {
+        if (video.ended && studio.isConnected) film.replay();
+      }, Math.max(0, replayAfter - performance.now()));
+    });
     chapters.forEach((button,i) => button.addEventListener('click', () => {
       film.seek(video.paused ? trace.previews[i] : starts[i] + .04);
     }));
@@ -360,6 +373,7 @@ let openCaseStudio;
     if (inDialog) {
       if (!motionPreference.matches) video.play().catch(() => {});
       return () => {
+        clearTimeout(replayTimer);
         layout.disconnect();
         video.pause();
         studio.remove();

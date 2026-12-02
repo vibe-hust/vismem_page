@@ -291,6 +291,14 @@ tr.ours th{box-shadow:inset 4px 0 var(--accent)}
 .slot.filled { border-style: solid; border-color: #8b8b8b; }
 .slot.filled img { opacity: 1; }
 .reference-slot.filled { border-color: var(--accent); }
+.studio.at-revisit .reference-slot.filled {
+  box-shadow: 0 0 0 2px var(--accent);
+  animation: revisit-ring var(--revisit-cue-duration) ease-in-out;
+}
+@keyframes revisit-ring {
+  0%, 33.333%, 66.667%, 100% { box-shadow: 0 0 0 2px var(--accent); }
+  16.667%, 50%, 83.333% { box-shadow: 0 0 0 5px rgb(180 18 63 / .82); }
+}
 .input-frame figcaption { color: var(--muted); margin-top: 6px; font-size: .75rem; }
 .flying-crop { position: absolute; top: 0; left: 0; transform-origin: top left; z-index: 3; pointer-events: none; border: 2px solid var(--accent); border-radius: 3px; box-shadow: 0 8px 26px #090b10bc; object-fit: fill; }
 
