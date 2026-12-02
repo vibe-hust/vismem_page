@@ -102,19 +102,44 @@ const cases = {
   }
 };
 
-function playbackSpeed(select, videos) {
-  select.value = '1';
+function revealUpdate(element) {
+  if (motionPreference.matches || !window.VisMemMotion) return;
+  VisMemMotion.animate(element, {opacity: [.7, 1], transform: ['translateY(4px)', 'translateY(0)']},
+    {duration: .22, ease: [.2, .8, .2, 1]});
+}
+
+function playbackSpeed(group, videos) {
+  const marker = document.createElement('span');
+  marker.className = 'speed-marker';
+  marker.setAttribute('aria-hidden', 'true');
+  group.append(marker);
+  let speed = 1;
   function apply() {
-    const speed = Number(select.value);
     videos.forEach(video => {
       video.defaultPlaybackRate = speed;
       video.playbackRate = speed;
     });
   }
+  for (const value of [1, 2, 3, 4]) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    const caption = document.createElement('span');
+    radio.type = 'radio';
+    radio.name = group.id;
+    radio.value = String(value);
+    radio.checked = value === speed;
+    caption.textContent = value + '×';
+    label.append(radio, caption);
+    group.append(label);
+    radio.addEventListener('change', () => {
+      speed = value;
+      group.style.setProperty('--speed-index', value - 1);
+      apply();
+    });
+  }
   apply();
   videos.forEach(video => video.addEventListener('loadedmetadata', apply));
-  select.addEventListener('change', apply);
-  select.closest('label').hidden = false;
+  group.parentElement.hidden = false;
   return apply;
 }
 
@@ -305,6 +330,7 @@ function initComparison() {
     caseButtons.forEach(button => { button.hidden = cases[button.dataset.case].group !== data.group; });
     configureFocus();
     renderView();
+    revealUpdate(grid);
     reportTime(0);
     userPaused = false;
     if (inView && !motionPreference.matches) start();

@@ -212,6 +212,7 @@
       button.style.setProperty('--progress', progress(time, starts[i], starts[i + 1])));
     const eventIndex = events.findLastIndex(event => time >= event.at);
     if (eventIndex !== currentEvent) {
+      if (currentEvent !== -1) revealUpdate(line);
       currentEvent = eventIndex;
       const event = events[eventIndex];
       actor.textContent = event.actor;

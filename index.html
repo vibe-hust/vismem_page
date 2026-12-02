@@ -13,10 +13,12 @@
   <meta property="og:image" content="https://vibe-hust.github.io/vismem_page/assets/frames/cafe-teaser.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/vismem.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/playfair-display-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=7">
-  <script src="site.js?v=7" defer></script>
-  <script src="demonstration.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script src="assets/vendor/motion-mini-14.14.0.js" defer></script>
+  <script src="site.js?v=8" defer></script>
+  <script src="demonstration.js?v=5" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#overview">Skip to project</a>
@@ -57,9 +59,10 @@
             <li aria-current="step"><span>A</span>Table</li><li><span>B</span>Cutlery</li><li><span>A</span>Return</li>
           </ol>
           <div class="film-controls">
-            <label class="speed-label" hidden>Playback speed
-              <select class="speed" id="teaser-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
-            </label>
+            <div class="speed-label" hidden>
+              <span id="teaser-speed-label">Playback speed</span>
+              <div class="speed-options" id="teaser-speed" role="radiogroup" aria-labelledby="teaser-speed-label"></div>
+            </div>
             <button class="screen-control" id="teaser-play" aria-label="Play café teaser" hidden><span class="play-icon" aria-hidden="true"></span></button>
             <button class="screen-control replay-control" id="teaser-replay" type="button" aria-controls="teaser-video" hidden><span aria-hidden="true">↻</span> Replay</button>
           </div>
@@ -77,9 +80,10 @@
         <div class="studio" id="studio" aria-label="Recorded market memory lookup">
           <div class="studio-head"><span><span class="record-light" aria-hidden="true"></span> Market stall</span>
             <div class="film-controls">
-              <label class="speed-label" hidden>Playback speed
-                <select class="speed" id="method-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
-              </label>
+              <div class="speed-label" hidden>
+                <span id="method-speed-label">Playback speed</span>
+                <div class="speed-options" id="method-speed" role="radiogroup" aria-labelledby="method-speed-label"></div>
+              </div>
               <button class="studio-play" id="method-play" aria-label="Play method animation" hidden><span class="play-icon" aria-hidden="true"></span></button>
             </div>
           </div>
@@ -159,9 +163,10 @@
           <button class="circle-control" id="video-play" aria-label="Play comparison"><span class="play-icon" aria-hidden="true"></span></button>
           <span class="video-clock" id="video-clock">00.0 / 30 s</span>
           <input type="range" id="video-scrub" min="0" max="719" step="1" value="0" aria-label="Seek all visible videos" aria-valuetext="0 seconds">
-          <label class="speed-label" hidden>Playback speed
-            <select class="speed" id="pair-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
-          </label>
+          <div class="speed-label" hidden>
+            <span id="pair-speed-label">Playback speed</span>
+            <div class="speed-options" id="pair-speed" role="radiogroup" aria-labelledby="pair-speed-label"></div>
+          </div>
         </div>
         <div class="method-grid" data-count="5">
           <section class="comparison-card" data-method="vismem" data-asset="cafe-vismem" aria-labelledby="label-vismem">
@@ -216,9 +221,10 @@
         <div><p class="kicker">MiniMax H3</p><h3 id="long-title">Two Balls in a Box</h3>
           <div class="long-jumps" role="group" aria-label="One-minute video controls"><button data-long-time="25">25 s · Before</button><button data-long-time="59">59 s · Return</button>
           </div>
-          <label class="speed-label" hidden>Playback speed
-            <select class="speed" id="long-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
-          </label>
+          <div class="speed-label" hidden>
+            <span id="long-speed-label">Playback speed</span>
+            <div class="speed-options" id="long-speed" role="radiogroup" aria-labelledby="long-speed-label"></div>
+          </div>
         </div>
         <div class="long-screen">
           <video id="long-video" class="long-player" controls playsinline preload="none" width="896" height="512" poster="assets/frames/box-return.webp" aria-label="60-second MiniMax H3 box sequence"><source src="assets/media/box-60s.mp4" type="video/mp4"></video>
