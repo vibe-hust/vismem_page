@@ -292,12 +292,21 @@ tr.ours th{box-shadow:inset 4px 0 var(--accent)}
 .slot.filled img { opacity: 1; }
 .reference-slot.filled { border-color: var(--accent); }
 .studio.at-revisit .reference-slot.filled {
-  box-shadow: 0 0 0 2px var(--accent);
+  --revisit-yellow: #ffea32;
+  --revisit-edge: #716218;
+  --revisit-outline: 0 0 0 3px var(--revisit-yellow), 0 0 0 4px var(--revisit-edge);
+  border-color: var(--revisit-edge);
+  box-shadow: var(--revisit-outline);
   animation: revisit-ring var(--revisit-cue-duration) ease-in-out;
 }
 @keyframes revisit-ring {
-  0%, 33.333%, 66.667%, 100% { box-shadow: 0 0 0 2px var(--accent); }
-  16.667%, 50%, 83.333% { box-shadow: 0 0 0 5px rgb(180 18 63 / .82); }
+  0%, 33.333%, 66.667% {
+    box-shadow: 0 0 0 1px var(--revisit-yellow), 0 0 0 2px var(--revisit-edge);
+  }
+  16.667%, 50%, 83.333% {
+    box-shadow: 0 0 0 5px #fff44d, 0 0 0 6px var(--revisit-edge), 0 0 0 8px rgb(255 221 0 / 32%);
+  }
+  100% { box-shadow: var(--revisit-outline); }
 }
 .input-frame figcaption { color: var(--muted); margin-top: 6px; font-size: .75rem; }
 .flying-crop { position: absolute; top: 0; left: 0; transform-origin: top left; z-index: 3; pointer-events: none; border: 2px solid var(--accent); border-radius: 3px; box-shadow: 0 8px 26px #090b10bc; object-fit: fill; }
