@@ -44,6 +44,7 @@ const cases = {
     title: 'Flower shop', group: 'minimax',
     clips: {
       vismem: clip('florist-vismem', 108, 576),
+      story: clip('florist-storymem', 108, 648),
       compact: clip('florist-compare', 108, 576),
       motion: clip('florist-motioncontext', 108, 576),
       last: clip('florist-last-frame', 108, 648)
